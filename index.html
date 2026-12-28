@@ -1,0 +1,1695 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>2027 업무 계획표 — 일·월·년 · 프로젝트 관리</title>
+<style>
+:root {
+  --ground: #F6F7F9;
+  --card: #FFFFFF;
+  --fill: #F1F3F6;
+  --text: #111214;
+  --quiet: #666C75;
+  --faint: #98A0AB;
+  --key: #111214;
+  --on-key: #FFFFFF;
+  --blue: #2563EB;
+  --blue-soft: rgb(37 99 235 / .12);
+  --green: #0F8A5F;
+  --green-soft: rgb(15 138 95 / .12);
+  --amber: #B4690E;
+  --amber-soft: rgb(180 105 14 / .12);
+  --red: #C63B3B;
+  --red-soft: rgb(198 59 59 / .12);
+  --violet: #7C3AED;
+  --radius-card: 20px;
+  --radius-part: 12px;
+  --shadow-sheet: 0 8px 28px rgb(0 0 0 / .16);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #101114;
+    --card: #1B1D22;
+    --fill: rgb(255 255 255 / .07);
+    --text: #F4F5F7;
+    --quiet: #B4B9C4;
+    --faint: #7E8490;
+    --key: #F4F5F7;
+    --on-key: #111214;
+    --blue: #60A5FA;
+    --blue-soft: rgb(96 165 250 / .15);
+    --green: #3DD19A;
+    --green-soft: rgb(61 209 154 / .14);
+    --amber: #F5B24C;
+    --amber-soft: rgb(245 178 76 / .14);
+    --red: #FF7575;
+    --red-soft: rgb(255 117 117 / .14);
+    --violet: #A78BFA;
+  }
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--ground);
+  color: var(--text);
+  font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-tap-highlight-color: transparent;
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: calc(36px + env(safe-area-inset-bottom));
+}
+button, input, select, textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  background: none;
+}
+.glyph {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  display: inline-block;
+  vertical-align: middle;
+}
+.glyph-sm { width: 16px; height: 16px; }
+
+.app {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 16px 16px 24px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+}
+.app-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.pill-btn {
+  min-height: 38px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--key);
+  color: var(--on-key);
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 120ms ease-out;
+}
+.pill-btn:active { transform: scale(.96); }
+.pill-btn.soft {
+  background: var(--card);
+  color: var(--text);
+}
+
+.icon-btn {
+  min-width: 38px;
+  min-height: 38px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 120ms ease-out;
+}
+.icon-btn:active { transform: scale(.92); }
+
+.col-main, .col-side {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.card {
+  background: var(--card);
+  border-radius: var(--radius-card);
+  padding: 18px;
+}
+
+/* One backdrop hero card (line pattern j6 - blue for work & plans) */
+.hero {
+  background:
+    radial-gradient(120% 120% at 100% 0%, rgb(99 102 241 / .70) 0%, rgb(99 102 241 / 0) 55%),
+    radial-gradient(90% 90% at 0% 100%, rgb(37 99 235 / .55) 0%, rgb(37 99 235 / 0) 60%),
+    linear-gradient(135deg, #0F172A 0%, #1E1B4B 48%, #3730A3 100%);
+  border: 1px solid rgb(255 255 255 / .08);
+  color: #FFFFFF;
+  border-radius: var(--radius-card);
+  padding: 20px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.hero-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.hero-label {
+  font-size: 13px;
+  color: rgb(255 255 255 / .76);
+  margin: 0 0 6px;
+}
+.hero-big {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+.hero-big .unit {
+  font-size: 18px;
+  font-weight: 600;
+  color: rgb(255 255 255 / .78);
+  margin-left: 3px;
+}
+.hero-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / .22);
+  overflow: hidden;
+}
+.hero-fill {
+  height: 100%;
+  width: 0%;
+  background: #FFFFFF;
+  border-radius: 999px;
+  transition: width 240ms ease-out;
+}
+.hero-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.hero-stat {
+  background: rgb(255 255 255 / .12);
+  border-radius: var(--radius-part);
+  padding: 10px;
+}
+.hero-stat-k {
+  font-size: 12px;
+  color: rgb(255 255 255 / .72);
+  margin-bottom: 4px;
+}
+.hero-stat-v {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+/* Segmented tabs */
+.seg {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: var(--card);
+  border-radius: 999px;
+  padding: 4px;
+  gap: 4px;
+}
+.seg-btn {
+  min-height: 40px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--quiet);
+  cursor: pointer;
+  transition: transform 120ms ease-out;
+}
+.seg-btn:active { transform: scale(.96); }
+.seg-btn[aria-selected="true"] {
+  background: var(--key);
+  color: var(--on-key);
+}
+
+/* Period header */
+.period-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.period-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.period-title {
+  font-size: 16px;
+  font-weight: 700;
+  min-width: 112px;
+  text-align: center;
+}
+.today-btn {
+  min-height: 34px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--fill);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Task rows */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.task-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--fill);
+  border-radius: var(--radius-part);
+  padding: 10px 12px;
+  min-height: 52px;
+}
+.chk {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  border: 1.5px solid var(--quiet);
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 120ms ease-out;
+}
+.chk:active { transform: scale(.9); }
+.chk.done {
+  background: var(--key);
+  border-color: var(--key);
+  color: var(--on-key);
+}
+.task-body {
+  min-width: 0;
+  flex: 1;
+}
+.task-title {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.task-title.done {
+  text-decoration: line-through;
+  color: var(--quiet);
+  font-weight: 500;
+}
+.task-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 3px;
+  font-size: 12px;
+  color: var(--quiet);
+}
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  display: inline-block;
+  flex-shrink: 0;
+}
+.tag {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+.tag.high { background: var(--red-soft); color: var(--red); }
+.tag.mid { background: var(--amber-soft); color: var(--amber); }
+.tag.low { background: var(--green-soft); color: var(--green); }
+.tag.status-active { background: var(--blue-soft); color: var(--blue); }
+.tag.status-done { background: var(--green-soft); color: var(--green); }
+.tag.status-hold { background: var(--amber-soft); color: var(--amber); }
+.tag.status-plan { background: var(--card); color: var(--quiet); }
+
+.del-btn {
+  min-width: 34px;
+  min-height: 34px;
+  border-radius: 8px;
+  color: var(--quiet);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.del-btn.confirm {
+  background: var(--red-soft);
+  color: var(--red);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 0 8px;
+}
+
+/* Monthly calendar */
+.dow-row, .cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+.dow {
+  text-align: center;
+  font-size: 12px;
+  color: var(--quiet);
+  padding: 6px 0;
+  font-weight: 600;
+}
+.cal-cell {
+  min-height: 46px;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: transform 100ms ease-out;
+}
+.cal-cell:active { transform: scale(.94); }
+.cal-cell.muted { opacity: .35; cursor: default; }
+.cal-cell.today { background: var(--fill); font-weight: 700; }
+.cal-cell.selected { background: var(--key); color: var(--on-key); font-weight: 700; }
+.cal-dots {
+  display: flex;
+  gap: 3px;
+  height: 6px;
+}
+.cal-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--blue);
+}
+.cal-cell.selected .cal-dot { background: var(--on-key); }
+
+/* Yearly 12-month grid */
+.year-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (min-width: 520px) {
+  .year-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.month-card {
+  background: var(--fill);
+  border-radius: var(--radius-part);
+  padding: 12px;
+  cursor: pointer;
+  text-align: left;
+  min-height: 92px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: transform 120ms ease-out;
+}
+.month-card:active { transform: scale(.97); }
+.month-card.cur { box-shadow: 0 0 0 2px var(--key); }
+.month-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 700;
+}
+.month-card-head span {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--quiet);
+}
+.month-items {
+  font-size: 12px;
+  color: var(--quiet);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.month-item-line {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Project cards */
+.proj-card {
+  background: var(--fill);
+  border-radius: var(--radius-part);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.proj-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.proj-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.proj-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.proj-meta {
+  font-size: 12px;
+  color: var(--quiet);
+}
+.proj-bar-track {
+  width: 100%;
+  height: 7px;
+  background: var(--card);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.proj-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 220ms ease-out;
+}
+.proj-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--quiet);
+}
+
+/* Forms & sheets */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.field label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--quiet);
+}
+.input, .select, .textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--radius-part);
+  background: var(--fill);
+  font-size: 14px;
+  outline: none;
+}
+.textarea {
+  min-height: 72px;
+  padding: 10px 12px;
+  resize: vertical;
+}
+.input:focus, .select:focus, .textarea:focus {
+  box-shadow: 0 0 0 2px var(--key);
+}
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.swatch-row {
+  display: flex;
+  gap: 10px;
+}
+.swatch {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  cursor: pointer;
+  border: 2px solid transparent;
+}
+.swatch[aria-pressed="true"] {
+  border-color: var(--text);
+  transform: scale(1.08);
+}
+
+.btn-primary {
+  width: 100%;
+  min-height: 46px;
+  border-radius: var(--radius-part);
+  background: var(--key);
+  color: var(--on-key);
+  font-size: 15px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.btn-primary:active { transform: scale(.98); }
+.btn-quiet {
+  width: 100%;
+  min-height: 44px;
+  border-radius: var(--radius-part);
+  background: var(--fill);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.section-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+.section-caption {
+  font-size: 12px;
+  color: var(--quiet);
+}
+
+.empty {
+  text-align: center;
+  padding: 20px 10px;
+  color: var(--quiet);
+  font-size: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgb(0 0 0 / .45);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 50;
+  padding: 12px;
+}
+.sheet-backdrop.open { display: flex; }
+.sheet {
+  width: 100%;
+  max-width: 500px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--card);
+  border-radius: 24px;
+  padding: 20px 20px calc(20px + env(safe-area-inset-bottom));
+  box-shadow: var(--shadow-sheet);
+}
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.sheet-head h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  transform: translate(-50%, 20px);
+  opacity: 0;
+  pointer-events: none;
+  background: var(--key);
+  color: var(--on-key);
+  padding: 11px 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  z-index: 60;
+  box-shadow: var(--shadow-sheet);
+  transition: transform 180ms ease-out, opacity 180ms ease-out;
+}
+.toast.show { transform: translate(-50%, 0); opacity: 1; }
+
+.hidden { display: none !important; }
+
+@media (min-width: 800px) {
+  .app {
+    padding: 24px;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+    align-items: start;
+    gap: 18px;
+  }
+  .topbar { grid-column: 1 / -1; }
+  .sheet-backdrop { align-items: center; }
+}
+
+/* ---- Standalone offline build: backup bar + buyer footer ---- */
+.backup-bar {
+  grid-column: 1 / -1;
+  background: var(--card);
+  border-radius: var(--radius-card);
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  border: 1px solid var(--fill);
+}
+.backup-text { min-width: 0; flex: 1 1 280px; display: flex; flex-direction: column; gap: 3px; }
+.backup-text strong { font-size: 14px; font-weight: 700; }
+.backup-text span { font-size: 12px; color: var(--quiet); line-height: 1.45; }
+.backup-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.buyer-footer {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 4px 20px 26px;
+  color: var(--quiet);
+  font-size: 11.5px;
+  line-height: 1.6;
+  text-align: center;
+}
+.buyer-footer p { margin: 2px 0; }
+.buyer-footer strong { color: var(--text); font-weight: 700; }
+</style>
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1e293b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="업무 계획표">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+</head>
+<body>
+
+<main class="app">
+  <header class="topbar">
+    <h1 class="app-title">2027 업무 계획표</h1>
+    <div class="top-actions">
+      <button type="button" class="pill-btn soft" id="openProjModal">
+        <svg class="glyph glyph-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="7" rx="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+        + 프로젝트
+      </button>
+      <button type="button" class="pill-btn" id="openTaskModal">
+        <svg class="glyph glyph-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
+        할 일
+      </button>
+    </div>
+  </header>
+
+  <section class="backup-bar" aria-label="백업 및 복원">
+    <div class="backup-text">
+      <strong>백업 · 복원</strong>
+      <span>입력한 내용은 이 브라우저에만 저장됩니다. 다른 PC·휴대폰으로 옮기거나 브라우저를 정리하기 전에 JSON 파일로 저장해 두세요.</span>
+    </div>
+    <div class="backup-actions">
+      <button type="button" class="pill-btn" id="exportBtn">
+        <svg class="glyph glyph-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" x2="12" y1="15" y2="3"></line></svg>
+        JSON 백업 저장
+      </button>
+      <button type="button" class="pill-btn soft" id="importBtn">
+        <svg class="glyph glyph-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" x2="12" y1="3" y2="15"></line></svg>
+        JSON 백업 불러오기
+      </button>
+      <input type="file" id="importFile" accept="application/json,.json" class="hidden" aria-hidden="true" tabindex="-1">
+    </div>
+  </section>
+
+  <section class="col-main">
+    <article class="hero">
+      <div class="hero-top">
+        <div>
+          <p class="hero-label">전체 업무 완료율</p>
+          <p class="hero-big"><span id="heroPct">0</span><span class="unit">%</span></p>
+        </div>
+        <span class="hero-label" id="heroSub" style="margin:0; text-align:right;">오늘 0건</span>
+      </div>
+      <div class="hero-track"><div class="hero-fill" id="heroBar"></div></div>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <div class="hero-stat-k">진행 프로젝트</div>
+          <div class="hero-stat-v" id="statProj">0개</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-k">7일 내 마감</div>
+          <div class="hero-stat-v" id="statSoon">0건</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-k">완료 / 전체</div>
+          <div class="hero-stat-v" id="statDone">0 / 0</div>
+        </div>
+      </div>
+    </article>
+
+    <div class="seg" role="tablist" aria-label="보기 전환">
+      <button type="button" class="seg-btn" role="tab" data-tab="day" aria-selected="true">일</button>
+      <button type="button" class="seg-btn" role="tab" data-tab="month" aria-selected="false">월</button>
+      <button type="button" class="seg-btn" role="tab" data-tab="year" aria-selected="false">년</button>
+      <button type="button" class="seg-btn" role="tab" data-tab="proj" aria-selected="false">프로젝트</button>
+    </div>
+
+    <!-- Daily View -->
+    <section id="view-day" class="card">
+      <div class="period-bar">
+        <div class="period-nav">
+          <button type="button" class="icon-btn" id="prevDay" aria-label="이전 날짜">
+            <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+          </button>
+          <span class="period-title" id="dayLabel">12월 28일 (월)</span>
+          <button type="button" class="icon-btn" id="nextDay" aria-label="다음 날짜">
+            <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+          </button>
+        </div>
+        <button type="button" class="today-btn" id="goToday">오늘</button>
+      </div>
+      <div class="list" id="dayTaskList"></div>
+    </section>
+
+    <!-- Monthly View -->
+    <section id="view-month" class="card hidden">
+      <div class="period-bar">
+        <div class="period-nav">
+          <button type="button" class="icon-btn" id="prevMonth" aria-label="이전 달">
+            <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+          </button>
+          <span class="period-title" id="monthLabel">2026년 12월</span>
+          <button type="button" class="icon-btn" id="nextMonth" aria-label="다음 달">
+            <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+          </button>
+        </div>
+        <button type="button" class="pill-btn soft" id="openGoalMonth">+ 월 목표</button>
+      </div>
+      <div class="dow-row">
+        <div class="dow">일</div><div class="dow">월</div><div class="dow">화</div>
+        <div class="dow">수</div><div class="dow">목</div><div class="dow">금</div><div class="dow">토</div>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div style="margin-top:16px;">
+        <div class="section-head">
+          <h2 class="section-title">이번 달 핵심 목표</h2>
+          <span class="section-caption" id="monthGoalCount">0개</span>
+        </div>
+        <div class="list" id="monthGoalList"></div>
+      </div>
+    </section>
+
+    <!-- Yearly View -->
+    <section id="view-year" class="card hidden">
+      <div class="period-bar">
+        <div class="period-nav">
+          <button type="button" class="icon-btn" id="prevYear" aria-label="이전 연도">
+            <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+          </button>
+          <span class="period-title" id="yearLabel">2026년</span>
+          <button type="button" class="icon-btn" id="nextYear" aria-label="다음 연도">
+            <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+          </button>
+        </div>
+        <button type="button" class="pill-btn soft" id="openGoalYear">+ 연 목표</button>
+      </div>
+      <div class="year-grid" id="yearGrid"></div>
+      <div style="margin-top:16px;">
+        <div class="section-head">
+          <h2 class="section-title">연간 핵심 목표 (OKR)</h2>
+          <span class="section-caption" id="yearGoalCount">0개</span>
+        </div>
+        <div class="list" id="yearGoalList"></div>
+      </div>
+    </section>
+
+    <!-- Projects View -->
+    <section id="view-proj" class="card hidden">
+      <div class="section-head">
+        <h2 class="section-title">프로젝트 목록</h2>
+        <span class="section-caption" id="projCount">0개</span>
+      </div>
+      <div class="list" id="projList"></div>
+    </section>
+  </section>
+
+  <aside class="col-side">
+    <section class="card">
+      <div class="section-head">
+        <h2 class="section-title">다가오는 마감</h2>
+        <span class="section-caption">7일 이내</span>
+      </div>
+      <div class="list" id="upcomingList"></div>
+    </section>
+
+    <section class="card" id="sampleCard">
+      <div class="section-head">
+        <h2 class="section-title">빠른 시작</h2>
+      </div>
+      <p style="margin:0 0 12px; font-size:13px; color:var(--quiet); line-height:1.5;">
+        일·월·년 흐름을 먼저 보고 싶다면 예시 프로젝트 2개와 일정을 한 번에 채워 볼 수 있어요. 언제든 지우고 실제 업무로 바꾸면 돼요.
+      </p>
+      <button type="button" class="btn-quiet" id="loadSampleBtn">예시 데이터로 채워보기</button>
+    </section>
+  </aside>
+</main>
+
+<footer class="buyer-footer">
+  <p><strong>2027 업무 계획표</strong> · 오프라인 단일 HTML 파일 — 인터넷 연결 없이 브라우저에서 바로 동작하며, 입력한 내용은 이 브라우저에만 저장됩니다.</p>
+  <p>다른 기기로 옮기거나 브라우저 데이터를 지우기 전에 「JSON 백업 저장」으로 파일을 보관해 주세요. [가상 예시]는 기능을 보여주기 위한 샘플입니다.</p>
+</footer>
+
+<!-- Task Modal -->
+<div class="sheet-backdrop" id="taskSheet" role="dialog" aria-modal="true">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="taskSheetTitle">새 할 일</h2>
+      <button type="button" class="icon-btn" data-close="taskSheet" aria-label="닫기">
+        <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+      </button>
+    </div>
+    <div class="field">
+      <label for="tTitle">할 일 내용</label>
+      <input id="tTitle" class="input" type="text" maxlength="80" placeholder="예: 1분기 예산안 초안 공유">
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label for="tDate">날짜</label>
+        <input id="tDate" class="input" type="date">
+      </div>
+      <div class="field">
+        <label for="tPrio">우선순위</label>
+        <select id="tPrio" class="select">
+          <option value="high">높음</option>
+          <option value="mid" selected>보통</option>
+          <option value="low">낮음</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label for="tProj">연결 프로젝트</label>
+      <select id="tProj" class="select"></select>
+    </div>
+    <button type="button" class="btn-primary" id="saveTaskBtn">추가하기</button>
+  </div>
+</div>
+
+<!-- Project Modal -->
+<div class="sheet-backdrop" id="projSheet" role="dialog" aria-modal="true">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="projSheetTitle">새 프로젝트</h2>
+      <button type="button" class="icon-btn" data-close="projSheet" aria-label="닫기">
+        <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+      </button>
+    </div>
+    <div class="field">
+      <label for="pName">프로젝트 이름</label>
+      <input id="pName" class="input" type="text" maxlength="50" placeholder="예: 2027 신규 서비스 런칭">
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label for="pStart">시작일</label>
+        <input id="pStart" class="input" type="date">
+      </div>
+      <div class="field">
+        <label for="pEnd">마감일</label>
+        <input id="pEnd" class="input" type="date">
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label for="pStatus">상태</label>
+        <select id="pStatus" class="select">
+          <option value="active">진행 중</option>
+          <option value="plan">예정</option>
+          <option value="hold">보류</option>
+          <option value="done">완료</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>색상 태그</label>
+        <div class="swatch-row" id="pSwatches">
+          <button type="button" class="swatch" data-color="#2563EB" style="background:#2563EB" aria-pressed="true"></button>
+          <button type="button" class="swatch" data-color="#0F8A5F" style="background:#0F8A5F" aria-pressed="false"></button>
+          <button type="button" class="swatch" data-color="#B4690E" style="background:#B4690E" aria-pressed="false"></button>
+          <button type="button" class="swatch" data-color="#7C3AED" style="background:#7C3AED" aria-pressed="false"></button>
+          <button type="button" class="swatch" data-color="#C63B3B" style="background:#C63B3B" aria-pressed="false"></button>
+        </div>
+      </div>
+    </div>
+    <div class="field">
+      <label for="pMemo">메모 / 담당자</label>
+      <textarea id="pMemo" class="textarea" placeholder="핵심 목표, 담당자, 참고 사항"></textarea>
+    </div>
+    <button type="button" class="btn-primary" id="saveProjBtn">저장하기</button>
+  </div>
+</div>
+
+<!-- Goal Modal -->
+<div class="sheet-backdrop" id="goalSheet" role="dialog" aria-modal="true">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="goalSheetTitle">목표 추가</h2>
+      <button type="button" class="icon-btn" data-close="goalSheet" aria-label="닫기">
+        <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+      </button>
+    </div>
+    <div class="field">
+      <label for="gTitle">목표 내용</label>
+      <input id="gTitle" class="input" type="text" maxlength="80" placeholder="예: 상반기 매출 리포트 자동화 구축">
+    </div>
+    <div class="field">
+      <label for="gProj">연결 프로젝트 (선택)</label>
+      <select id="gProj" class="select"></select>
+    </div>
+    <button type="button" class="btn-primary" id="saveGoalBtn">추가하기</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  const DAYS_KR = ['일', '월', '화', '수', '목', '금', '토'];
+  const STATUS_LABEL = { active: '진행 중', plan: '예정', hold: '보류', done: '완료' };
+  const PRIO_LABEL = { high: '높음', mid: '보통', low: '낮음' };
+
+  const pad = n => String(n).padStart(2, '0');
+  const toISO = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const todayISO = () => toISO(new Date());
+  const parseISO = s => {
+    const [y, m, d] = s.split('-').map(Number);
+    return new Date(y, m - 1, d);
+  };
+  const escapeHtml = s => String(s || '').replace(/[&<>"']/g, ch => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[ch]));
+
+  let selectedDate = sessionStorage.getItem('vp:date') || todayISO();
+  let viewTab = sessionStorage.getItem('vp:tab') || 'day';
+  let pendingDel = null;
+  let editProjId = null;
+  let selectedColor = '#2563EB';
+  let goalScope = 'month';
+
+  const uid = pfx => `${pfx}:${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+
+  function readAll(prefix) {
+    const out = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || !k.startsWith(prefix)) continue;
+      try {
+        const obj = JSON.parse(localStorage.getItem(k));
+        if (obj && obj.id) out.push(obj);
+      } catch (_) {}
+    }
+    return out;
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.remove('show'), 2100);
+  }
+
+  function openSheet(id) { document.getElementById(id).classList.add('open'); }
+  function closeSheet(id) { document.getElementById(id).classList.remove('open'); }
+
+  function fillProjSelect(selectEl, includeNone = true) {
+    const projs = readAll('proj:').sort((a, b) => (a.end || '9999').localeCompare(b.end || '9999'));
+    selectEl.innerHTML = '';
+    if (includeNone) {
+      const o = document.createElement('option');
+      o.value = '';
+      o.textContent = '프로젝트 없음 (일반 업무)';
+      selectEl.appendChild(o);
+    }
+    projs.forEach(p => {
+      const o = document.createElement('option');
+      o.value = p.id;
+      o.textContent = p.name;
+      selectEl.appendChild(o);
+    });
+  }
+
+  function render() {
+    const projs = readAll('proj:').sort((a, b) => (a.end || '9999').localeCompare(b.end || '9999'));
+    const tasks = readAll('task:').sort((a, b) => {
+      const pOrder = { high: 0, mid: 1, low: 2 };
+      if (a.done !== b.done) return a.done ? 1 : -1;
+      if ((a.date || '') !== (b.date || '')) return (a.date || '').localeCompare(b.date || '');
+      return (pOrder[a.prio] ?? 1) - (pOrder[b.prio] ?? 1);
+    });
+    const goals = readAll('goal:');
+    const projMap = Object.fromEntries(projs.map(p => [p.id, p]));
+
+    const tISO = todayISO();
+    const selD = parseISO(selectedDate);
+    const selYM = selectedDate.slice(0, 7);
+    const selY = selectedDate.slice(0, 4);
+
+    // Hide quick-sample card once data exists
+    document.getElementById('sampleCard').classList.toggle('hidden', projs.length > 0 || tasks.length > 0 || goals.length > 0);
+
+    // Hero stats
+    const totalTasks = tasks.length;
+    const doneTasks = tasks.filter(t => t.done).length;
+    const pct = totalTasks ? Math.round((doneTasks / totalTasks) * 100) : 0;
+    const activeProjs = projs.filter(p => p.status === 'active').length;
+    const todayCount = tasks.filter(t => t.date === tISO && !t.done).length;
+
+    const soonEnd = new Date();
+    soonEnd.setDate(soonEnd.getDate() + 7);
+    const soonISO = toISO(soonEnd);
+    const upcoming = tasks.filter(t => !t.done && t.date >= tISO && t.date <= soonISO);
+
+    document.getElementById('heroPct').textContent = String(pct);
+    document.getElementById('heroBar').style.width = `${pct}%`;
+    document.getElementById('heroSub').textContent = `오늘 남은 일 ${todayCount}건`;
+    document.getElementById('statProj').textContent = `${activeProjs}개`;
+    document.getElementById('statSoon').textContent = `${upcoming.length}건`;
+    document.getElementById('statDone').textContent = `${doneTasks} / ${totalTasks}`;
+
+    // Tabs
+    document.querySelectorAll('.seg-btn').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === viewTab)));
+    ['day', 'month', 'year', 'proj'].forEach(id => {
+      document.getElementById(`view-${id}`).classList.toggle('hidden', id !== viewTab);
+    });
+
+    // Day view
+    document.getElementById('dayLabel').textContent = `${selD.getMonth() + 1}월 ${selD.getDate()}일 (${DAYS_KR[selD.getDay()]})`;
+    const dayTasks = tasks.filter(t => t.date === selectedDate);
+    renderTaskList(document.getElementById('dayTaskList'), dayTasks, projMap, '이 날짜에 등록된 할 일이 없어요.');
+
+    // Upcoming sidebar
+    renderTaskList(document.getElementById('upcomingList'), upcoming.slice(0, 6), projMap, '7일 이내 마감 업무가 없어요.', true);
+
+    // Month view
+    document.getElementById('monthLabel').textContent = `${selD.getFullYear()}년 ${selD.getMonth() + 1}월`;
+    renderCalendar(selD, tasks, tISO);
+    const mGoals = goals.filter(g => g.scope === 'month' && g.key === selYM);
+    document.getElementById('monthGoalCount').textContent = `${mGoals.length}개`;
+    renderGoalList(document.getElementById('monthGoalList'), mGoals, projMap);
+
+    // Year view
+    document.getElementById('yearLabel').textContent = `${selY}년`;
+    renderYearGrid(Number(selY), projs, goals, tasks);
+    const yGoals = goals.filter(g => g.scope === 'year' && g.key === selY);
+    document.getElementById('yearGoalCount').textContent = `${yGoals.length}개`;
+    renderGoalList(document.getElementById('yearGoalList'), yGoals, projMap);
+
+    // Projects view
+    document.getElementById('projCount').textContent = `${projs.length}개`;
+    renderProjects(projs, tasks);
+  }
+
+  function renderTaskList(box, items, projMap, emptyMsg, showDate = false) {
+    box.innerHTML = '';
+    if (!items.length) {
+      box.innerHTML = `<div class="empty">${emptyMsg}</div>`;
+      return;
+    }
+    items.forEach(t => {
+      const p = t.projId ? projMap[t.projId] : null;
+      const isConf = pendingDel === t.id;
+      const row = document.createElement('div');
+      row.className = 'task-row';
+      row.innerHTML = `
+        <button type="button" class="chk${t.done ? ' done' : ''}" aria-label="${t.done ? '완료 해제' : '완료 표시'}">
+          ${t.done ? '<svg class="glyph glyph-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>' : ''}
+        </button>
+        <div class="task-body">
+          <div class="task-title${t.done ? ' done' : ''}">${escapeHtml(t.title)}</div>
+          <div class="task-meta">
+            ${showDate ? `<span>${escapeHtml(t.date.slice(5).replace('-', '.'))}</span>` : ''}
+            ${p ? `<span class="dot" style="background:${p.color || '#2563EB'}"></span><span>${escapeHtml(p.name)}</span>` : ''}
+            <span class="tag ${t.prio || 'mid'}">${PRIO_LABEL[t.prio] || '보통'}</span>
+          </div>
+        </div>
+        <button type="button" class="del-btn${isConf ? ' confirm' : ''}" aria-label="삭제">
+          ${isConf ? '삭제' : '<svg class="glyph glyph-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" x2="10" y1="11" y2="17"></line><line x1="14" x2="14" y1="11" y2="17"></line></svg>'}
+        </button>
+      `;
+      row.querySelector('.chk').addEventListener('click', () => {
+        t.done = !t.done;
+        localStorage.setItem(t.id, JSON.stringify(t));
+        render();
+      });
+      row.querySelector('.del-btn').addEventListener('click', () => {
+        if (pendingDel === t.id) {
+          localStorage.removeItem(t.id);
+          pendingDel = null;
+          render();
+          showToast('할 일을 삭제했어요');
+        } else {
+          pendingDel = t.id;
+          render();
+        }
+      });
+      box.appendChild(row);
+    });
+  }
+
+  function renderGoalList(box, items, projMap) {
+    box.innerHTML = '';
+    if (!items.length) {
+      box.innerHTML = '<div class="empty">아직 등록된 목표가 없어요.</div>';
+      return;
+    }
+    items.forEach(g => {
+      const p = g.projId ? projMap[g.projId] : null;
+      const isConf = pendingDel === g.id;
+      const row = document.createElement('div');
+      row.className = 'task-row';
+      row.innerHTML = `
+        <button type="button" class="chk${g.done ? ' done' : ''}" aria-label="목표 완료">
+          ${g.done ? '<svg class="glyph glyph-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>' : ''}
+        </button>
+        <div class="task-body">
+          <div class="task-title${g.done ? ' done' : ''}">${escapeHtml(g.title)}</div>
+          ${p ? `<div class="task-meta"><span class="dot" style="background:${p.color || '#2563EB'}"></span><span>${escapeHtml(p.name)}</span></div>` : ''}
+        </div>
+        <button type="button" class="del-btn${isConf ? ' confirm' : ''}" aria-label="삭제">
+          ${isConf ? '삭제' : '<svg class="glyph glyph-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" x2="10" y1="11" y2="17"></line><line x1="14" x2="14" y1="11" y2="17"></line></svg>'}
+        </button>
+      `;
+      row.querySelector('.chk').addEventListener('click', () => {
+        g.done = !g.done;
+        localStorage.setItem(g.id, JSON.stringify(g));
+        render();
+      });
+      row.querySelector('.del-btn').addEventListener('click', () => {
+        if (pendingDel === g.id) {
+          localStorage.removeItem(g.id);
+          pendingDel = null;
+          render();
+          showToast('목표를 삭제했어요');
+        } else {
+          pendingDel = g.id;
+          render();
+        }
+      });
+      box.appendChild(row);
+    });
+  }
+
+  function renderCalendar(selD, tasks, tISO) {
+    const grid = document.getElementById('calGrid');
+    grid.innerHTML = '';
+    const y = selD.getFullYear();
+    const m = selD.getMonth();
+    const firstDow = new Date(y, m, 1).getDay();
+    const lastDate = new Date(y, m + 1, 0).getDate();
+
+    const byDate = {};
+    tasks.forEach(t => {
+      if (!byDate[t.date]) byDate[t.date] = [];
+      byDate[t.date].push(t);
+    });
+
+    for (let i = 0; i < firstDow; i++) {
+      const e = document.createElement('div');
+      e.className = 'cal-cell muted';
+      grid.appendChild(e);
+    }
+    for (let day = 1; day <= lastDate; day++) {
+      const iso = `${y}-${pad(m + 1)}-${pad(day)}`;
+      const cell = document.createElement('button');
+      cell.type = 'button';
+      cell.className = 'cal-cell' + (iso === tISO ? ' today' : '') + (iso === selectedDate ? ' selected' : '');
+      const dayList = byDate[iso] || [];
+      const dots = dayList.slice(0, 3).map(() => '<span class="cal-dot"></span>').join('');
+      cell.innerHTML = `<span>${day}</span><div class="cal-dots">${dots}</div>`;
+      cell.addEventListener('click', () => {
+        selectedDate = iso;
+        sessionStorage.setItem('vp:date', iso);
+        viewTab = 'day';
+        sessionStorage.setItem('vp:tab', 'day');
+        render();
+      });
+      grid.appendChild(cell);
+    }
+  }
+
+  function renderYearGrid(year, projs, goals, tasks) {
+    const grid = document.getElementById('yearGrid');
+    grid.innerHTML = '';
+    const curYM = todayISO().slice(0, 7);
+
+    for (let m = 1; m <= 12; m++) {
+      const ym = `${year}-${pad(m)}`;
+      const mTasks = tasks.filter(t => (t.date || '').startsWith(ym));
+      const mGoals = goals.filter(g => g.scope === 'month' && g.key === ym);
+      const activeP = projs.filter(p => {
+        const s = (p.start || '0000-01').slice(0, 7);
+        const e = (p.end || '9999-12').slice(0, 7);
+        return ym >= s && ym <= e;
+      });
+
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'month-card' + (ym === curYM ? ' cur' : '');
+      const lines = [
+        ...activeP.slice(0, 2).map(p => `<div class="month-item-line"><span class="dot" style="background:${p.color || '#2563EB'}"></span>${escapeHtml(p.name)}</div>`),
+        ...mGoals.slice(0, Math.max(0, 2 - activeP.length)).map(g => `<div class="month-item-line">${escapeHtml(g.title)}</div>`)
+      ].join('');
+      card.innerHTML = `
+        <div class="month-card-head"><strong>${m}월</strong><span>${mTasks.length}건</span></div>
+        <div class="month-items">${lines || '<span style="opacity:.6">일정 없음</span>'}</div>
+      `;
+      card.addEventListener('click', () => {
+        selectedDate = `${ym}-01`;
+        sessionStorage.setItem('vp:date', selectedDate);
+        viewTab = 'month';
+        sessionStorage.setItem('vp:tab', 'month');
+        render();
+      });
+      grid.appendChild(card);
+    }
+  }
+
+  function renderProjects(projs, tasks) {
+    const box = document.getElementById('projList');
+    box.innerHTML = '';
+    if (!projs.length) {
+      box.innerHTML = '<div class="empty">아직 등록된 프로젝트가 없어요.<br>상단 "+ 프로젝트" 버튼을 눌러 추가해 보세요.</div>';
+      return;
+    }
+    projs.forEach(p => {
+      const linked = tasks.filter(t => t.projId === p.id);
+      const done = linked.filter(t => t.done).length;
+      const pct = linked.length ? Math.round((done / linked.length) * 100) : (p.status === 'done' ? 100 : 0);
+      const isConf = pendingDel === p.id;
+      const card = document.createElement('div');
+      card.className = 'proj-card';
+      card.innerHTML = `
+        <div class="proj-top">
+          <div class="proj-title-row">
+            <span class="dot" style="background:${p.color || '#2563EB'}; width:10px; height:10px;"></span>
+            <h3 class="proj-title">${escapeHtml(p.name)}</h3>
+          </div>
+          <span class="tag status-${p.status || 'active'}">${STATUS_LABEL[p.status] || '진행 중'}</span>
+        </div>
+        <div class="proj-meta">${escapeHtml(p.start || '-')} ~ ${escapeHtml(p.end || '-')}</div>
+        ${p.memo ? `<div class="proj-meta">${escapeHtml(p.memo)}</div>` : ''}
+        <div class="proj-bar-track"><div class="proj-bar-fill" style="width:${pct}%; background:${p.color || '#2563EB'}"></div></div>
+        <div class="proj-foot">
+          <span>할 일 ${done} / ${linked.length} (${pct}%)</span>
+          <div style="display:flex; gap:4px;">
+            <button type="button" class="del-btn edit-p" aria-label="수정">
+              <svg class="glyph glyph-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path><path d="m15 5 4 4"></path></svg>
+            </button>
+            <button type="button" class="del-btn del-p${isConf ? ' confirm' : ''}" aria-label="삭제">
+              ${isConf ? '삭제' : '<svg class="glyph glyph-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" x2="10" y1="11" y2="17"></line><line x1="14" x2="14" y1="11" y2="17"></line></svg>'}
+            </button>
+          </div>
+        </div>
+      `;
+      card.querySelector('.edit-p').addEventListener('click', () => {
+        editProjId = p.id;
+        document.getElementById('projSheetTitle').textContent = '프로젝트 수정';
+        document.getElementById('pName').value = p.name || '';
+        document.getElementById('pStart').value = p.start || '';
+        document.getElementById('pEnd').value = p.end || '';
+        document.getElementById('pStatus').value = p.status || 'active';
+        document.getElementById('pMemo').value = p.memo || '';
+        selectedColor = p.color || '#2563EB';
+        document.querySelectorAll('#pSwatches .swatch').forEach(s => s.setAttribute('aria-pressed', String(s.dataset.color === selectedColor)));
+        openSheet('projSheet');
+      });
+      card.querySelector('.del-p').addEventListener('click', () => {
+        if (pendingDel === p.id) {
+          localStorage.removeItem(p.id);
+          pendingDel = null;
+          render();
+          showToast('프로젝트를 삭제했어요');
+        } else {
+          pendingDel = p.id;
+          render();
+        }
+      });
+      box.appendChild(card);
+    });
+  }
+
+  // Wire tab switching
+  document.querySelectorAll('.seg-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      viewTab = btn.dataset.tab;
+      sessionStorage.setItem('vp:tab', viewTab);
+      pendingDel = null;
+      render();
+    });
+  });
+
+  // Wire period navigation
+  document.getElementById('prevDay').addEventListener('click', () => {
+    const d = parseISO(selectedDate); d.setDate(d.getDate() - 1);
+    selectedDate = toISO(d); sessionStorage.setItem('vp:date', selectedDate); render();
+  });
+  document.getElementById('nextDay').addEventListener('click', () => {
+    const d = parseISO(selectedDate); d.setDate(d.getDate() + 1);
+    selectedDate = toISO(d); sessionStorage.setItem('vp:date', selectedDate); render();
+  });
+  document.getElementById('goToday').addEventListener('click', () => {
+    selectedDate = todayISO(); sessionStorage.setItem('vp:date', selectedDate); render();
+  });
+  document.getElementById('prevMonth').addEventListener('click', () => {
+    const d = parseISO(selectedDate); d.setMonth(d.getMonth() - 1);
+    selectedDate = toISO(d); sessionStorage.setItem('vp:date', selectedDate); render();
+  });
+  document.getElementById('nextMonth').addEventListener('click', () => {
+    const d = parseISO(selectedDate); d.setMonth(d.getMonth() + 1);
+    selectedDate = toISO(d); sessionStorage.setItem('vp:date', selectedDate); render();
+  });
+  document.getElementById('prevYear').addEventListener('click', () => {
+    const d = parseISO(selectedDate); d.setFullYear(d.getFullYear() - 1);
+    selectedDate = toISO(d); sessionStorage.setItem('vp:date', selectedDate); render();
+  });
+  document.getElementById('nextYear').addEventListener('click', () => {
+    const d = parseISO(selectedDate); d.setFullYear(d.getFullYear() + 1);
+    selectedDate = toISO(d); sessionStorage.setItem('vp:date', selectedDate); render();
+  });
+
+  // Close sheets
+  document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => closeSheet(b.dataset.close)));
+  document.querySelectorAll('.sheet-backdrop').forEach(el => el.addEventListener('click', e => {
+    if (e.target === el) el.classList.remove('open');
+  }));
+
+  // Open task modal
+  document.getElementById('openTaskModal').addEventListener('click', () => {
+    document.getElementById('tTitle').value = '';
+    document.getElementById('tDate').value = selectedDate;
+    document.getElementById('tPrio').value = 'mid';
+    fillProjSelect(document.getElementById('tProj'), true);
+    openSheet('taskSheet');
+  });
+  document.getElementById('saveTaskBtn').addEventListener('click', () => {
+    const title = document.getElementById('tTitle').value.trim();
+    const date = document.getElementById('tDate').value || selectedDate;
+    if (!title) { showToast('할 일 내용을 입력해 주세요'); return; }
+    const id = uid('task');
+    localStorage.setItem(id, JSON.stringify({
+      id, title, date,
+      prio: document.getElementById('tPrio').value,
+      projId: document.getElementById('tProj').value,
+      done: false
+    }));
+    selectedDate = date;
+    sessionStorage.setItem('vp:date', selectedDate);
+    closeSheet('taskSheet');
+    render();
+    showToast('할 일을 추가했어요');
+  });
+
+  // Open project modal
+  document.getElementById('openProjModal').addEventListener('click', () => {
+    editProjId = null;
+    document.getElementById('projSheetTitle').textContent = '새 프로젝트';
+    document.getElementById('pName').value = '';
+    document.getElementById('pStart').value = selectedDate;
+    const end = parseISO(selectedDate); end.setDate(end.getDate() + 30);
+    document.getElementById('pEnd').value = toISO(end);
+    document.getElementById('pStatus').value = 'active';
+    document.getElementById('pMemo').value = '';
+    selectedColor = '#2563EB';
+    document.querySelectorAll('#pSwatches .swatch').forEach(s => s.setAttribute('aria-pressed', String(s.dataset.color === selectedColor)));
+    openSheet('projSheet');
+  });
+  document.querySelectorAll('#pSwatches .swatch').forEach(sw => {
+    sw.addEventListener('click', () => {
+      selectedColor = sw.dataset.color;
+      document.querySelectorAll('#pSwatches .swatch').forEach(s => s.setAttribute('aria-pressed', String(s === sw)));
+    });
+  });
+  document.getElementById('saveProjBtn').addEventListener('click', () => {
+    const name = document.getElementById('pName').value.trim();
+    if (!name) { showToast('프로젝트 이름을 입력해 주세요'); return; }
+    const id = editProjId || uid('proj');
+    localStorage.setItem(id, JSON.stringify({
+      id, name,
+      start: document.getElementById('pStart').value,
+      end: document.getElementById('pEnd').value,
+      status: document.getElementById('pStatus').value,
+      color: selectedColor,
+      memo: document.getElementById('pMemo').value.trim()
+    }));
+    closeSheet('projSheet');
+    render();
+    showToast(editProjId ? '프로젝트를 수정했어요' : '프로젝트를 추가했어요');
+  });
+
+  // Goal modals
+  document.getElementById('openGoalMonth').addEventListener('click', () => {
+    goalScope = 'month';
+    document.getElementById('goalSheetTitle').textContent = `${selectedDate.slice(0, 7)} 월 목표 추가`;
+    document.getElementById('gTitle').value = '';
+    fillProjSelect(document.getElementById('gProj'), true);
+    openSheet('goalSheet');
+  });
+  document.getElementById('openGoalYear').addEventListener('click', () => {
+    goalScope = 'year';
+    document.getElementById('goalSheetTitle').textContent = `${selectedDate.slice(0, 4)}년 연간 목표 추가`;
+    document.getElementById('gTitle').value = '';
+    fillProjSelect(document.getElementById('gProj'), true);
+    openSheet('goalSheet');
+  });
+  document.getElementById('saveGoalBtn').addEventListener('click', () => {
+    const title = document.getElementById('gTitle').value.trim();
+    if (!title) { showToast('목표 내용을 입력해 주세요'); return; }
+    const id = uid('goal');
+    const key = goalScope === 'month' ? selectedDate.slice(0, 7) : selectedDate.slice(0, 4);
+    localStorage.setItem(id, JSON.stringify({
+      id, scope: goalScope, key, title,
+      projId: document.getElementById('gProj').value,
+      done: false
+    }));
+    closeSheet('goalSheet');
+    render();
+    showToast('목표를 추가했어요');
+  });
+
+  // One-tap sample data loader (never auto-runs on page load!)
+  document.getElementById('loadSampleBtn').addEventListener('click', () => {
+    const t = todayISO();
+    const d2 = parseISO(t); d2.setDate(d2.getDate() + 2);
+    const d5 = parseISO(t); d5.setDate(d5.getDate() + 5);
+    const pEnd1 = parseISO(t); pEnd1.setDate(pEnd1.getDate() + 45);
+    const pEnd2 = parseISO(t); pEnd2.setDate(pEnd2.getDate() + 90);
+
+    const p1 = 'proj:sample-1';
+    const p2 = 'proj:sample-2';
+    localStorage.setItem(p1, JSON.stringify({
+      id: p1, name: '2027 1분기 사업계획', start: t, end: toISO(pEnd1),
+      status: 'active', color: '#2563EB', memo: '예산 확정 및 KPI 공유'
+    }));
+    localStorage.setItem(p2, JSON.stringify({
+      id: p2, name: '업무 자동화 리포트', start: t, end: toISO(pEnd2),
+      status: 'plan', color: '#0F8A5F', memo: '주간 보고 템플릿 표준화'
+    }));
+    localStorage.setItem('task:sample-1', JSON.stringify({
+      id: 'task:sample-1', title: '전년 실적 데이터 정리', date: t, prio: 'high', projId: p1, done: false
+    }));
+    localStorage.setItem('task:sample-2', JSON.stringify({
+      id: 'task:sample-2', title: '팀 회의 안건 공유', date: toISO(d2), prio: 'mid', projId: p1, done: false
+    }));
+    localStorage.setItem('task:sample-3', JSON.stringify({
+      id: 'task:sample-3', title: '반복 집계 항목 목록화', date: toISO(d5), prio: 'low', projId: p2, done: false
+    }));
+    localStorage.setItem('goal:sample-m', JSON.stringify({
+      id: 'goal:sample-m', scope: 'month', key: t.slice(0, 7), title: '1분기 실행안 최종 승인', projId: p1, done: false
+    }));
+    localStorage.setItem('goal:sample-y', JSON.stringify({
+      id: 'goal:sample-y', scope: 'year', key: t.slice(0, 4), title: '주간 리포트 자동화 100% 정착', projId: p2, done: false
+    }));
+    render();
+    showToast('예시 프로젝트와 일정을 채웠어요');
+  });
+
+  // ---------- JSON 백업 저장 · 불러오기 (오프라인 데이터 이동용) ----------
+  const BACKUP_APP = 'work-planner-2027';
+  const DATA_PREFIXES = ['proj:', 'task:', 'goal:'];
+  const BACKUP_BUCKET = { proj: 'projects', task: 'tasks', goal: 'goals' };
+
+  function collectBackupData() {
+    const out = { projects: [], tasks: [], goals: [] };
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      const m = k && k.match(/^(proj|task|goal):/);
+      if (!m) continue;
+      try {
+        const obj = JSON.parse(localStorage.getItem(k));
+        if (obj && obj.id) out[BACKUP_BUCKET[m[1]]].push(obj);
+      } catch (_) {}
+    }
+    out.projects.sort((a, b) => String(a.start || '').localeCompare(String(b.start || '')));
+    out.tasks.sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+    out.goals.sort((a, b) => String(a.key || '').localeCompare(String(b.key || '')));
+    return out;
+  }
+
+  function downloadBackup() {
+    const data = collectBackupData();
+    const total = data.projects.length + data.tasks.length + data.goals.length;
+    if (!total) { showToast('저장할 데이터가 없어요'); return; }
+    const payload = {
+      app: BACKUP_APP,
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      projects: data.projects,
+      tasks: data.tasks,
+      goals: data.goals
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const d = new Date();
+    const stamp = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}`;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `work-planner-2027-backup-${stamp}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+    showToast(`백업을 저장했어요 (프로젝트 ${data.projects.length} · 할 일 ${data.tasks.length} · 목표 ${data.goals.length})`);
+  }
+
+  function normalizeBackup(raw) {
+    const items = { proj: [], task: [], goal: [] };
+    if (raw && Array.isArray(raw.projects)) {
+      (raw.projects || []).forEach(o => items.proj.push(o));
+      (raw.tasks || []).forEach(o => items.task.push(o));
+      (raw.goals || []).forEach(o => items.goal.push(o));
+    } else if (raw && typeof raw === 'object') {
+      Object.keys(raw).forEach(k => {
+        const m = k.match(/^(proj|task|goal):/);
+        if (m && raw[k] && typeof raw[k] === 'object') items[m[1]].push(raw[k]);
+      });
+    }
+    const clean = [];
+    ['proj', 'task', 'goal'].forEach(type => {
+      items[type].forEach((o, i) => {
+        if (!o || typeof o !== 'object') return;
+        const id = (typeof o.id === 'string' && o.id.indexOf(type + ':') === 0)
+          ? o.id : `${type}:import-${Date.now()}-${i}`;
+        const obj = Object.assign({}, o, { id });
+        if (type === 'proj') {
+          obj.name = String(obj.name || '').slice(0, 80);
+          if (!obj.name) return;
+        } else {
+          obj.title = String(obj.title || '').slice(0, 120);
+          if (!obj.title) return;
+        }
+        clean.push([id, obj]);
+      });
+    });
+    return clean;
+  }
+
+  function applyBackupFile(file) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      let raw;
+      try {
+        raw = JSON.parse(String(reader.result || ''));
+      } catch (_) {
+        showToast('백업 파일을 읽을 수 없어요 (JSON 형식이 아님)');
+        return;
+      }
+      const clean = normalizeBackup(raw);
+      if (!clean.length) { showToast('백업 파일에 불러올 데이터가 없어요'); return; }
+      const p = clean.filter(x => x[0].indexOf('proj:') === 0).length;
+      const t = clean.filter(x => x[0].indexOf('task:') === 0).length;
+      const g = clean.filter(x => x[0].indexOf('goal:') === 0).length;
+      const ok = window.confirm(`백업 내용으로 현재 데이터를 바꿉니다.\n\n프로젝트 ${p}개 · 할 일 ${t}개 · 목표 ${g}개\n\n계속할까요? (지금 이 브라우저의 내용은 백업 내용으로 대체됩니다)`);
+      if (!ok) return;
+      DATA_PREFIXES.forEach(pfx => {
+        const keys = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.indexOf(pfx) === 0) keys.push(k);
+        }
+        keys.forEach(k => localStorage.removeItem(k));
+      });
+      clean.forEach(pair => {
+        try { localStorage.setItem(pair[0], JSON.stringify(pair[1])); } catch (_) {}
+      });
+      pendingDel = null;
+      render();
+      showToast(`백업을 불러왔어요 (프로젝트 ${p} · 할 일 ${t} · 목표 ${g})`);
+    };
+    reader.onerror = () => showToast('백업 파일을 읽지 못했어요');
+    reader.readAsText(file, 'utf-8');
+  }
+
+  document.getElementById('exportBtn').addEventListener('click', downloadBackup);
+  document.getElementById('importBtn').addEventListener('click', () => document.getElementById('importFile').click());
+  document.getElementById('importFile').addEventListener('change', e => {
+    const f = e.target.files && e.target.files[0];
+    if (f) applyBackupFile(f);
+    e.target.value = '';
+  });
+
+  render();
+})();
+</script>
+<!-- PWA service worker (https / localhost only — silent on file://) -->
+<script>
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js').catch(function () {});
+    });
+  }
+</script>
+</body>
+</html>
