@@ -1074,6 +1074,103 @@ button, input, select, textarea {
 }
 .toast.show { transform: translate(-50%, 0); opacity: 1; }
 
+
+/* ---- 리스트(보관함) · 문제(이슈) · 관리자 삭제 잠금 · 색상 확장 ---- */
+.seg { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; padding: 3px; }
+.seg-btn { font-size: 12.5px; padding: 0 2px; letter-spacing: -0.03em; white-space: nowrap; }
+
+.swatch-row { flex-wrap: wrap; gap: 8px; align-items: center; }
+.swatch-row .swatch-custom { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 10px 0 6px; border-radius: 999px; background: var(--fill); font-size: 12px; font-weight: 600; color: var(--quiet); cursor: pointer; }
+.swatch-row .swatch-custom input[type="color"] { width: 26px; height: 26px; padding: 0; border: 0; border-radius: 999px; background: none; cursor: pointer; overflow: hidden; }
+.swatch-row .swatch-custom.active { box-shadow: 0 0 0 2px var(--text); color: var(--text); }
+
+.list-head-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.list-head-title { display: flex; align-items: center; gap: 6px; min-width: 0; flex-wrap: wrap; }
+.lock-badge { min-height: 34px; padding: 0 10px; border-radius: 999px; background: var(--fill); color: var(--quiet); font-size: 11.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
+.lock-badge.on { background: var(--amber-soft); color: var(--amber); }
+.lock-badge:active { transform: scale(.96); }
+
+.sub-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; background: var(--fill); border-radius: 999px; padding: 3px; margin-bottom: 10px; }
+.sub-tab { min-height: 38px; border-radius: 999px; font-size: 12.5px; font-weight: 700; color: var(--quiet); cursor: pointer; white-space: nowrap; padding: 0 4px; }
+.sub-tab[aria-selected="true"] { background: var(--card); color: var(--text); box-shadow: 0 1px 3px rgb(0 0 0 / .12); }
+.sub-tab:active { transform: scale(.97); }
+
+.list-search-row { display: flex; gap: 6px; margin-bottom: 8px; }
+.list-search { flex: 1; min-width: 0; min-height: 42px; padding: 0 12px; border-radius: 12px; background: var(--fill); font-size: 13.5px; outline: none; }
+.list-search:focus { box-shadow: 0 0 0 2px var(--key); }
+.list-proj-select { max-width: 44%; min-width: 0; min-height: 42px; padding: 0 10px; border-radius: 12px; background: var(--fill); font-size: 12.5px; font-weight: 600; color: var(--text); outline: none; }
+.list-proj-select:focus { box-shadow: 0 0 0 2px var(--key); }
+
+.list-chips { display: flex; align-items: center; gap: 5px; overflow-x: auto; padding: 1px 1px 4px; margin: 0 -1px 4px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.list-chips::-webkit-scrollbar { display: none; }
+.list-chip { min-height: 34px; padding: 0 11px; border-radius: 999px; background: var(--fill); color: var(--quiet); font-size: 12px; font-weight: 700; white-space: nowrap; flex-shrink: 0; cursor: pointer; }
+.list-chip[aria-pressed="true"] { background: var(--key); color: var(--on-key); }
+.list-chip:active { transform: scale(.96); }
+
+.list-tool-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; margin: 2px 0 8px; }
+.list-count-line { font-size: 11.5px; color: var(--faint); margin: 0; }
+.list-tool-btns { display: flex; align-items: center; gap: 5px; margin-left: auto; }
+.csv-btn, .list-issue-add { min-height: 34px; padding: 0 11px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+.csv-btn { background: var(--green-soft); color: var(--green); }
+.list-issue-add { background: var(--key); color: var(--on-key); }
+.csv-btn:active, .list-issue-add:active { transform: scale(.96); }
+
+.issue-badge { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: var(--red-soft); color: var(--red); white-space: nowrap; }
+.issue-badge.zero { background: var(--card); color: var(--quiet); }
+.proj-issue-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+
+.issue-row { background: var(--fill); border-radius: var(--radius-part); padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+.issue-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.issue-status { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.issue-status.open { background: var(--red-soft); color: var(--red); }
+.issue-status.working { background: var(--amber-soft); color: var(--amber); }
+.issue-status.done { background: var(--green-soft); color: var(--green); }
+.issue-proj { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600; color: var(--quiet); min-width: 0; }
+.issue-problem { font-size: 14px; font-weight: 700; line-height: 1.4; }
+.issue-action { font-size: 12.5px; color: var(--quiet); line-height: 1.45; }
+.issue-action.empty-action { color: var(--faint); }
+.issue-dates { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 11.5px; color: var(--quiet); font-variant-numeric: tabular-nums; }
+.issue-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 2px; min-height: 34px; }
+.issue-foot-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; margin-left: auto; }
+.issue-done-btn { min-height: 32px; padding: 0 10px; border-radius: 999px; background: var(--card); color: var(--green); font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.issue-done-btn:active { transform: scale(.96); }
+.issue-edit-btn, .list-edit-btn { min-width: 34px; min-height: 34px; border-radius: 8px; color: var(--quiet); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+.issue-edit-btn:active, .list-edit-btn:active { transform: scale(.92); }
+
+.cal-issue-panel { margin-top: 12px; background: var(--amber-soft); border-radius: var(--radius-part); padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+.cal-issue-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 12px; font-weight: 700; color: var(--amber); }
+.cal-issue-item { display: flex; align-items: center; gap: 6px; width: 100%; text-align: left; background: var(--card); border-radius: 10px; padding: 8px 10px; font-size: 12px; cursor: pointer; min-height: 40px; }
+.cal-issue-item:active { transform: scale(.98); }
+.cal-issue-item-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.cal-issue-item-meta { font-size: 10.5px; color: var(--quiet); white-space: nowrap; flex-shrink: 0; }
+
+.admin-sec { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--fill); }
+.admin-sec-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.admin-sec-head h3 { margin: 0; font-size: 14.5px; font-weight: 700; }
+.admin-state { font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--fill); color: var(--quiet); white-space: nowrap; }
+.admin-state.on { background: var(--amber-soft); color: var(--amber); }
+.admin-hint { margin: 0 0 10px; font-size: 12px; line-height: 1.55; color: var(--quiet); }
+.admin-note { margin: 10px 0 0; font-size: 11.5px; line-height: 1.5; color: var(--faint); }
+.admin-err { min-height: 18px; font-size: 12px; font-weight: 600; color: var(--red); margin: 0 0 8px; }
+.admin-btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.admin-btn-row .btn-primary, .admin-btn-row .btn-quiet { min-height: 44px; font-size: 14px; }
+.admin-danger { color: var(--red); }
+.admin-meta { font-size: 11.5px; color: var(--faint); margin-top: 8px; }
+.admin-change-cancel { margin-top: 8px; }
+
+
+/* ---- 자동 동기화 스위치 ---- */
+.sync-auto { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--fill); border-radius: var(--radius-part); padding: 10px 12px; margin: 0 0 8px; min-height: 56px; cursor: pointer; text-align: left; }
+.sync-auto-label { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sync-auto-label strong { font-size: 13.5px; font-weight: 700; color: var(--text); }
+.sync-auto-label small { font-size: 11.5px; color: var(--quiet); line-height: 1.4; }
+.switch-track { width: 46px; height: 28px; border-radius: 999px; background: var(--faint); position: relative; flex-shrink: 0; transition: background 140ms ease-out; }
+.sync-auto .switch-knob { position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 999px; background: #FFFFFF; box-shadow: 0 1px 3px rgb(0 0 0 / .25); transition: transform 140ms ease-out; }
+.sync-auto[aria-checked="true"] .switch-track { background: var(--green); }
+.sync-auto[aria-checked="true"] .switch-knob { transform: translateX(18px); }
+.sync-auto:active { transform: scale(.99); }
+
+#adminAuthSheet { z-index: 55; }
 .hidden { display: none !important; }
 
 @media (min-width: 800px) {
@@ -1175,16 +1272,16 @@ button, input, select, textarea {
   <section class="backup-bar" aria-label="백업 및 복원">
     <div class="backup-text">
       <strong>백업 · 복원</strong>
-      <span>입력한 내용은 이 브라우저에만 저장됩니다. 다른 PC·휴대폰으로 옮기거나 브라우저를 정리하기 전에 JSON 파일로 저장해 두세요.</span>
+      <span>입력한 내용은 이 브라우저에만 저장됩니다. 다른 PC·휴대폰으로 옮기거나 브라우저를 정리하기 전에 「백업 저장」으로 파일을 보관해 두세요.</span>
     </div>
     <div class="backup-actions">
       <button type="button" class="pill-btn" id="exportBtn">
         <svg class="glyph glyph-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" x2="12" y1="15" y2="3"></line></svg>
-        JSON 백업 저장
+        백업 저장
       </button>
       <button type="button" class="pill-btn soft" id="importBtn">
         <svg class="glyph glyph-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" x2="12" y1="3" y2="15"></line></svg>
-        JSON 백업 불러오기
+        백업 불러오기
       </button>
       <input type="file" id="importFile" accept="application/json,.json" class="hidden" aria-hidden="true" tabindex="-1">
     </div>
@@ -1222,6 +1319,7 @@ button, input, select, textarea {
       <button type="button" class="seg-btn" role="tab" data-tab="month" aria-selected="false">월</button>
       <button type="button" class="seg-btn" role="tab" data-tab="year" aria-selected="false">년</button>
       <button type="button" class="seg-btn" role="tab" data-tab="proj" aria-selected="false">프로젝트</button>
+      <button type="button" class="seg-btn" role="tab" data-tab="list" aria-selected="false">리스트</button>
     </div>
 
     <!-- Daily View -->
@@ -1324,6 +1422,7 @@ button, input, select, textarea {
           <div class="day-progress-track"><div class="day-progress-fill" id="calDayProgressBar"></div></div>
         </div>
         <div class="list" id="calDayList"></div>
+        <div class="cal-issue-panel hidden" id="calIssuePanel" aria-label="이 날짜의 문제 기록"></div>
       </div>
     </section>
 
@@ -1383,9 +1482,41 @@ button, input, select, textarea {
     <section id="view-proj" class="card hidden">
       <div class="section-head">
         <h2 class="section-title">프로젝트 목록</h2>
-        <span class="section-caption" id="projCount">0개</span>
+        <div class="list-head-title">
+          <span class="section-caption" id="projCount">0개</span>
+          <button type="button" class="lock-badge" id="projLockBtn" aria-label="관리자 삭제 잠금 설정">🔓 암호 미설정</button>
+        </div>
       </div>
       <div class="list" id="projList"></div>
+    </section>
+
+    <!-- List / Archive View -->
+    <section id="view-list" class="card hidden">
+      <div class="list-head-row">
+        <div class="list-head-title">
+          <h2 class="section-title">리스트</h2>
+          <span class="section-caption" id="listTotalCount">0건</span>
+        </div>
+        <button type="button" class="lock-badge" id="listLockBtn" aria-label="관리자 삭제 잠금 설정">🔓 암호 미설정</button>
+      </div>
+      <div class="sub-tabs" role="tablist" aria-label="리스트 종류">
+        <button type="button" class="sub-tab" role="tab" data-sub="proj" aria-selected="true">전체 프로젝트</button>
+        <button type="button" class="sub-tab" role="tab" data-sub="task" aria-selected="false">전체 할 일</button>
+        <button type="button" class="sub-tab" role="tab" data-sub="issue" aria-selected="false">문제·이슈</button>
+      </div>
+      <div class="list-search-row">
+        <input id="listSearch" class="list-search" type="search" placeholder="제목·내용 검색" aria-label="검색어" autocomplete="off">
+        <select id="listProjFilter" class="list-proj-select" aria-label="프로젝트 필터"></select>
+      </div>
+      <div class="list-chips" id="listStatusChips" role="group" aria-label="상태 필터"></div>
+      <div class="list-tool-row">
+        <span class="list-count-line" id="listCountLine">0건</span>
+        <div class="list-tool-btns">
+          <button type="button" class="list-issue-add hidden" id="listAddIssueBtn">+ 문제 기록</button>
+          <button type="button" class="csv-btn" id="listCsvBtn"><svg class="glyph glyph-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" x2="12" y1="15" y2="3"></line></svg>엑셀용 저장</button>
+        </div>
+      </div>
+      <div class="list" id="listItems"></div>
     </section>
   </section>
 
@@ -1412,7 +1543,7 @@ button, input, select, textarea {
 
 <footer class="buyer-footer">
   <p><strong>업무 계획표</strong> · 오프라인 단일 HTML 파일 — 인터넷 연결 없이 브라우저에서 바로 동작하며, 입력한 내용은 이 브라우저에만 저장됩니다.</p>
-  <p>다른 기기로 옮기거나 브라우저 데이터를 지우기 전에 「JSON 백업 저장」으로 파일을 보관해 주세요. [가상 예시]는 기능을 보여주기 위한 샘플입니다.</p>
+  <p>다른 기기로 옮기거나 브라우저 데이터를 지우기 전에 「백업 저장」으로 파일을 보관해 주세요. [가상 예시]는 기능을 보여주기 위한 샘플입니다.</p>
 </footer>
 
 <!-- Task Modal -->
@@ -1486,11 +1617,22 @@ button, input, select, textarea {
       <div class="field">
         <label>색상 태그</label>
         <div class="swatch-row" id="pSwatches">
-          <button type="button" class="swatch" data-color="#2563EB" style="background:#2563EB" aria-pressed="true"></button>
-          <button type="button" class="swatch" data-color="#0F8A5F" style="background:#0F8A5F" aria-pressed="false"></button>
-          <button type="button" class="swatch" data-color="#B4690E" style="background:#B4690E" aria-pressed="false"></button>
-          <button type="button" class="swatch" data-color="#7C3AED" style="background:#7C3AED" aria-pressed="false"></button>
-          <button type="button" class="swatch" data-color="#C63B3B" style="background:#C63B3B" aria-pressed="false"></button>
+          <button type="button" class="swatch" data-color="#2563EB" style="background:#2563EB" aria-pressed="true" aria-label="파랑"></button>
+          <button type="button" class="swatch" data-color="#0F8A5F" style="background:#0F8A5F" aria-pressed="false" aria-label="초록"></button>
+          <button type="button" class="swatch" data-color="#B4690E" style="background:#B4690E" aria-pressed="false" aria-label="주황 갈색"></button>
+          <button type="button" class="swatch" data-color="#7C3AED" style="background:#7C3AED" aria-pressed="false" aria-label="보라"></button>
+          <button type="button" class="swatch" data-color="#C63B3B" style="background:#C63B3B" aria-pressed="false" aria-label="빨강"></button>
+          <button type="button" class="swatch" data-color="#0284C7" style="background:#0284C7" aria-pressed="false" aria-label="하늘"></button>
+          <button type="button" class="swatch" data-color="#0D9488" style="background:#0D9488" aria-pressed="false" aria-label="청록"></button>
+          <button type="button" class="swatch" data-color="#65A30D" style="background:#65A30D" aria-pressed="false" aria-label="연두"></button>
+          <button type="button" class="swatch" data-color="#D97706" style="background:#D97706" aria-pressed="false" aria-label="금색"></button>
+          <button type="button" class="swatch" data-color="#EA580C" style="background:#EA580C" aria-pressed="false" aria-label="주황"></button>
+          <button type="button" class="swatch" data-color="#DB2777" style="background:#DB2777" aria-pressed="false" aria-label="분홍"></button>
+          <button type="button" class="swatch" data-color="#475569" style="background:#475569" aria-pressed="false" aria-label="회색"></button>
+          <label class="swatch-custom" id="pCustomWrap" for="pCustomColor">
+            <input type="color" id="pCustomColor" value="#2563EB" aria-label="직접 색상 선택">
+            <span>직접 선택</span>
+          </label>
         </div>
       </div>
     </div>
@@ -1533,6 +1675,14 @@ button, input, select, textarea {
       </button>
     </div>
     <p class="sync-intro">내 Cloudflare Worker(KV)에 계획을 보관해 폰과 PC가 자동으로 같은 내용을 봅니다. Worker 주소와 토큰은 <strong>이 기기(브라우저 localStorage)에만</strong> 저장되고 GitHub 저장소에는 올라가지 않아요.</p>
+    <button type="button" class="sync-auto" id="autoSyncToggle" role="switch" aria-checked="true" aria-label="자동 동기화">
+      <span class="sync-auto-label">
+        <strong>자동 동기화</strong>
+        <small>변경 즉시 자동 저장 · 화면을 보고 있을 때 60초마다 새 내용 확인</small>
+      </span>
+      <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+    </button>
+    <p class="sync-hint" style="margin: 0 0 12px;">60초 자동 확인은 하루 8시간 열어 둬도 약 480회(무료 한도 10만 회의 0.5% 미만)예요. 화면을 끄거나 앱이 뒤로 가면 자동 확인하지 않아요.</p>
     <div class="field">
       <label for="syncUrlInput">Worker 주소</label>
       <input id="syncUrlInput" class="input" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://work-planner-sync.내이름.workers.dev">
@@ -1553,8 +1703,105 @@ button, input, select, textarea {
     <button type="button" class="btn-primary sync-now-btn" id="syncNowBtn">지금 동기화</button>
     <button type="button" class="btn-quiet sync-clear-btn" id="syncClearBtn">설정 지우기 (계획 데이터는 유지)</button>
     <p class="sync-hint">주소와 토큰을 모르겠다면 안내서 <strong>planner-sync-worker-guide.md</strong>의 3분 설치 순서를 따라 해 주세요. 설정을 지워도 이 기기에 입력한 계획은 그대로 남아 있어요.</p>
+    <p class="sync-hint">문제(이슈) 기록과 관리자 삭제 암호는 새 Worker 코드(v1.1.0)에서 함께 동기화돼요. 지금 쓰는 Worker v1.0.0에서도 앱은 그대로 동작하고, 이 둘은 이 기기와 백업 파일에만 남아요. 폰↔PC로 함께 맞추려면 안내서의 새 Worker 코드로 한 번 다시 Deploy 해 주세요.</p>
+    <section class="admin-sec" id="adminSec">
+      <div class="admin-sec-head">
+        <h3>🔐 관리자 보안 (삭제 암호)</h3>
+        <span class="admin-state" id="adminStateBadge">🔓 암호 미설정</span>
+      </div>
+      <p class="admin-hint">암호를 설정하면 <strong>프로젝트 · 할 일 · 목표 · 문제 기록 삭제</strong>와 <strong>백업 불러오기(덮어쓰기)</strong> 때 관리자 암호를 먼저 확인해요. 추가·수정·완료 표시는 암호 없이 그대로 쓸 수 있어요.</p>
+      <div id="adminUnsetBox">
+        <div class="field">
+          <label for="adminNewPw" id="adminFormTitle">삭제 암호 설정 (4자 이상)</label>
+          <input id="adminNewPw" class="input" type="password" inputmode="numeric" autocomplete="off" maxlength="64" placeholder="예: 1234">
+        </div>
+        <div class="field">
+          <label for="adminNewPw2">한 번 더 입력</label>
+          <input id="adminNewPw2" class="input" type="password" inputmode="numeric" autocomplete="off" maxlength="64" placeholder="같은 암호 다시 입력">
+        </div>
+        <div class="admin-err" id="adminSetErr" role="alert"></div>
+        <button type="button" class="btn-primary" id="adminSetBtn">삭제 암호 설정</button>
+        <button type="button" class="btn-quiet admin-change-cancel hidden" id="adminSetCancel">취소</button>
+      </div>
+      <div id="adminSetBox" class="hidden">
+        <div class="admin-btn-row">
+          <button type="button" class="btn-quiet" id="adminChangeBtn">암호 변경</button>
+          <button type="button" class="btn-quiet admin-danger" id="adminDisableBtn">잠금 해제 (암호 삭제)</button>
+        </div>
+        <div class="admin-meta" id="adminMeta"></div>
+      </div>
+      <p class="admin-note">※ 브라우저 저장 기반의 <strong>실수 삭제 방지용</strong> 잠금입니다(기기·브라우저 데이터 초기화 시 풀릴 수 있음).</p>
+    </section>
   </div>
 </div>
+
+<!-- Issue Modal -->
+<div class="sheet-backdrop" id="issueSheet" role="dialog" aria-modal="true">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="issueSheetTitle">문제 기록</h2>
+      <button type="button" class="icon-btn" data-close="issueSheet" aria-label="닫기">
+        <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+      </button>
+    </div>
+    <div class="field">
+      <label for="iProj">연결 프로젝트</label>
+      <select id="iProj" class="select"></select>
+    </div>
+    <div class="field">
+      <label for="iProblem">문제 발생</label>
+      <textarea id="iProblem" class="textarea" maxlength="300" placeholder="예: 서보 드라이브 알람 E-07 발생"></textarea>
+    </div>
+    <div class="field">
+      <label for="iAction">조치</label>
+      <textarea id="iAction" class="textarea" maxlength="500" placeholder="예: 케이블 커넥터 재체결 후 정상 확인 (미조치 시 비워 둠)"></textarea>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label for="iOccurredAt">문제 발생일</label>
+        <input id="iOccurredAt" class="input" type="date">
+      </div>
+      <div class="field">
+        <label for="iResolvedAt">조치 완료일</label>
+        <input id="iResolvedAt" class="input" type="date">
+      </div>
+    </div>
+    <div class="field">
+      <label for="iStatus">상태</label>
+      <select id="iStatus" class="select">
+        <option value="open">미조치</option>
+        <option value="working">조치중</option>
+        <option value="done">조치 완료</option>
+      </select>
+    </div>
+    <div class="admin-err" id="issueErr" role="alert"></div>
+    <button type="button" class="btn-primary" id="saveIssueBtn">저장하기</button>
+    <button type="button" class="btn-quiet admin-danger hidden" id="deleteIssueBtn" style="margin-top:8px;">이 문제 기록 삭제</button>
+  </div>
+</div>
+
+<!-- Admin Password Modal -->
+<div class="sheet-backdrop" id="adminAuthSheet" role="dialog" aria-modal="true" aria-labelledby="adminAuthTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="adminAuthTitle">관리자 암호 확인</h2>
+      <button type="button" class="icon-btn" data-close="adminAuthSheet" aria-label="닫기">
+        <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+      </button>
+    </div>
+    <p class="admin-hint" id="adminAuthDesc">삭제하려면 관리자 암호를 입력해 주세요.</p>
+    <div class="field">
+      <label for="adminAuthInput">관리자 암호</label>
+      <input id="adminAuthInput" class="input" type="password" inputmode="numeric" autocomplete="off" maxlength="64" placeholder="설정한 암호 입력">
+    </div>
+    <div class="admin-err" id="adminAuthErr" role="alert"></div>
+    <div class="admin-btn-row">
+      <button type="button" class="btn-quiet" id="adminAuthCancel">취소</button>
+      <button type="button" class="btn-primary" id="adminAuthOk">확인</button>
+    </div>
+  </div>
+</div>
+
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -1563,6 +1810,7 @@ button, input, select, textarea {
   const DAYS_KR = ['일', '월', '화', '수', '목', '금', '토'];
   const STATUS_LABEL = { active: '진행 중', plan: '예정', hold: '보류', done: '완료' };
   const PRIO_LABEL = { high: '높음', mid: '보통', low: '낮음' };
+  const ISSUE_STATUS_LABEL = { open: '미조치', working: '조치중', done: '조치 완료' };
 
   const pad = n => String(n).padStart(2, '0');
   const toISO = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -1604,6 +1852,13 @@ button, input, select, textarea {
   let quickPrio = 'mid';
   let calQuickPrio = 'mid';
   let calProjFilter = sessionStorage.getItem('vp:calProj') || '';
+  let listSub = sessionStorage.getItem('vp:listSub') || 'proj';
+  let listStatus = 'all';
+  let listSearch = '';
+  let listProjFilter = sessionStorage.getItem('vp:listProj') || '';
+  let editTaskId = null;
+  let editIssueId = null;
+  let adminChangeMode = false;
 
   const uid = pfx => `${pfx}:${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
 
@@ -1628,8 +1883,160 @@ button, input, select, textarea {
     showToast._t = setTimeout(() => el.classList.remove('show'), 2100);
   }
 
-  function openSheet(id) { document.getElementById(id).classList.add('open'); }
+  function openSheet(id) { const t = document.getElementById('toast'); if (t) t.classList.remove('show'); document.getElementById(id).classList.add('open'); }
   function closeSheet(id) { document.getElementById(id).classList.remove('open'); }
+
+  // ---------- 🔐 관리자 삭제 잠금 (실수 삭제 방지용 · salted SHA-256) ----------
+  const ADMIN_AUTH_KEY = 'cfg:adminAuth';
+
+  function readAdminAuth() {
+    try {
+      const raw = localStorage.getItem(ADMIN_AUTH_KEY);
+      if (!raw) return null;
+      const obj = JSON.parse(raw);
+      if (obj && typeof obj.salt === 'string' && typeof obj.hash === 'string' && obj.salt && obj.hash) return obj;
+    } catch (_) {}
+    return null;
+  }
+  function isAdminLocked() { return !!readAdminAuth(); }
+
+  function randomSaltHex() {
+    try {
+      if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
+        const arr = new Uint8Array(16);
+        crypto.getRandomValues(arr);
+        return Array.prototype.map.call(arr, b => ('0' + b.toString(16)).slice(-2)).join('');
+      }
+    } catch (_) {}
+    let s = '';
+    for (let i = 0; i < 32; i++) s += Math.floor(Math.random() * 16).toString(16);
+    return s;
+  }
+
+  // crypto.subtle 을 쓸 수 없는 환경(비보안 컨텍스트·구형 WebView·테스트)용 순수 JS SHA-256
+  function sha256HexFallback(str) {
+    const bytes = [];
+    for (let i = 0; i < str.length; i++) {
+      const c = str.charCodeAt(i);
+      if (c < 0x80) bytes.push(c);
+      else if (c < 0x800) { bytes.push(0xC0 | (c >> 6), 0x80 | (c & 0x3F)); }
+      else if (c >= 0xD800 && c <= 0xDBFF && i + 1 < str.length) {
+        const c2 = str.charCodeAt(++i);
+        const cp = 0x10000 + ((c - 0xD800) << 10) + (c2 - 0xDC00);
+        bytes.push(0xF0 | (cp >> 18), 0x80 | ((cp >> 12) & 0x3F), 0x80 | ((cp >> 6) & 0x3F), 0x80 | (cp & 0x3F));
+      } else { bytes.push(0xE0 | (c >> 12), 0x80 | ((c >> 6) & 0x3F), 0x80 | (c & 0x3F)); }
+    }
+    const K = [
+      0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+      0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+      0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+      0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+      0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+      0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+      0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+      0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+    ];
+    let h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a,
+        h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
+    const l = bytes.length;
+    bytes.push(0x80);
+    while (bytes.length % 64 !== 56) bytes.push(0);
+    const bitLen = l * 8;
+    const hi = Math.floor(bitLen / 4294967296);
+    bytes.push((hi >>> 24) & 255, (hi >>> 16) & 255, (hi >>> 8) & 255, hi & 255,
+               (bitLen >>> 24) & 255, (bitLen >>> 16) & 255, (bitLen >>> 8) & 255, bitLen & 255);
+    const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+    for (let off = 0; off < bytes.length; off += 64) {
+      const w = new Array(64);
+      for (let i = 0; i < 16; i++) {
+        w[i] = ((bytes[off + i * 4] << 24) | (bytes[off + i * 4 + 1] << 16) | (bytes[off + i * 4 + 2] << 8) | bytes[off + i * 4 + 3]) >>> 0;
+      }
+      for (let i = 16; i < 64; i++) {
+        const s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+        const s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+      }
+      let a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+      for (let i = 0; i < 64; i++) {
+        const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+        const ch = (e & f) ^ ((~e) & g);
+        const t1 = (h + S1 + ch + K[i] + w[i]) >>> 0;
+        const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+        const maj = (a & b) ^ (a & c) ^ (b & c);
+        const t2 = (S0 + maj) >>> 0;
+        h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+      }
+      h0 = (h0 + a) >>> 0; h1 = (h1 + b) >>> 0; h2 = (h2 + c) >>> 0; h3 = (h3 + d) >>> 0;
+      h4 = (h4 + e) >>> 0; h5 = (h5 + f) >>> 0; h6 = (h6 + g) >>> 0; h7 = (h7 + h) >>> 0;
+    }
+    return [h0, h1, h2, h3, h4, h5, h6, h7].map(x => ('00000000' + x.toString(16)).slice(-8)).join('');
+  }
+
+  async function sha256Hex(text) {
+    const str = String(text);
+    try {
+      if (typeof crypto !== 'undefined' && crypto.subtle && crypto.subtle.digest && typeof TextEncoder !== 'undefined') {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+        return Array.prototype.map.call(new Uint8Array(buf), b => ('0' + b.toString(16)).slice(-2)).join('');
+      }
+    } catch (_) {}
+    return sha256HexFallback(str);
+  }
+
+  async function verifyAdminPassword(password) {
+    const auth = readAdminAuth();
+    if (!auth) return true;
+    const h = await sha256Hex(auth.salt + ':' + String(password));
+    if (h.length !== auth.hash.length) return false;
+    let diff = 0;
+    for (let i = 0; i < h.length; i++) diff |= h.charCodeAt(i) ^ auth.hash.charCodeAt(i);
+    return diff === 0;
+  }
+
+  async function storeAdminPassword(password) {
+    const salt = randomSaltHex();
+    const hash = await sha256Hex(salt + ':' + String(password));
+    localStorage.setItem(ADMIN_AUTH_KEY, JSON.stringify({ v: 1, salt, hash, updatedAt: new Date().toISOString() }));
+  }
+
+  let adminPromptOnOk = null;
+  function askAdminPassword(title, desc, onOk) {
+    if (!isAdminLocked()) { onOk(); return; }
+    document.getElementById('adminAuthTitle').textContent = title;
+    document.getElementById('adminAuthDesc').textContent = desc;
+    const inp = document.getElementById('adminAuthInput');
+    inp.value = '';
+    document.getElementById('adminAuthErr').textContent = '';
+    adminPromptOnOk = onOk;
+    openSheet('adminAuthSheet');
+    setTimeout(() => { try { inp.focus(); } catch (_) {} }, 60);
+  }
+
+  async function submitAdminPrompt() {
+    const inp = document.getElementById('adminAuthInput');
+    const err = document.getElementById('adminAuthErr');
+    const pw = inp.value;
+    if (!pw) { err.textContent = '암호를 입력해 주세요.'; try { inp.focus(); } catch (_) {} return; }
+    const ok = await verifyAdminPassword(pw);
+    if (!ok) {
+      err.textContent = '암호가 올바르지 않아요. 다시 입력해 주세요.';
+      inp.value = '';
+      try { inp.focus(); } catch (_) {}
+      return;
+    }
+    const cb = adminPromptOnOk;
+    adminPromptOnOk = null;
+    closeSheet('adminAuthSheet');
+    if (typeof cb === 'function') cb();
+  }
+
+  function issueStatusOf(i) {
+    if (!i) return 'open';
+    if (i.status === 'done' || i.status === 'working' || i.status === 'open') return i.status;
+    return i.resolvedAt ? 'done' : 'open';
+  }
+  function fmtDateDot(iso) { return iso ? String(iso).replace(/-/g, '.') : ''; }
+
 
   function fillProjSelect(selectEl, includeNone = true) {
     const projs = readAll('proj:').sort((a, b) => (a.end || '9999').localeCompare(b.end || '9999'));
@@ -1657,6 +2064,7 @@ button, input, select, textarea {
       return (pOrder[a.prio] ?? 1) - (pOrder[b.prio] ?? 1);
     });
     const goals = readAll('goal:');
+    const issues = readAll('issue:');
     const projMap = Object.fromEntries(projs.map(p => [p.id, p]));
 
     const tISO = todayISO();
@@ -1665,7 +2073,7 @@ button, input, select, textarea {
     const selY = selectedDate.slice(0, 4);
 
     // Hide quick-sample card once data exists
-    document.getElementById('sampleCard').classList.toggle('hidden', projs.length > 0 || tasks.length > 0 || goals.length > 0);
+    document.getElementById('sampleCard').classList.toggle('hidden', projs.length > 0 || tasks.length > 0 || goals.length > 0 || issues.length > 0);
 
     // Hero stats
     const totalTasks = tasks.length;
@@ -1688,7 +2096,7 @@ button, input, select, textarea {
 
     // Tabs
     document.querySelectorAll('.seg-btn').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === viewTab)));
-    ['day', 'cal', 'month', 'year', 'proj'].forEach(id => {
+    ['day', 'cal', 'month', 'year', 'proj', 'list'].forEach(id => {
       document.getElementById(`view-${id}`).classList.toggle('hidden', id !== viewTab);
     });
 
@@ -1759,6 +2167,8 @@ button, input, select, textarea {
       calQuickProjEl.value = (prevCalProj && projs.some(p => p.id === prevCalProj)) ? prevCalProj : '';
     }
     renderTaskList(document.getElementById('calDayList'), calDayTasks, projMap, dayEmptyMsg, false, true);
+    const calDayIssues = issues.filter(i => (!calProjFilter || i.projId === calProjFilter) && (i.occurredAt === selectedDate || i.resolvedAt === selectedDate));
+    renderCalIssues(calDayIssues, projMap);
 
     // Month view
     document.getElementById('monthLabel').textContent = `${selD.getFullYear()}년 ${selD.getMonth() + 1}월`;
@@ -1776,7 +2186,11 @@ button, input, select, textarea {
 
     // Projects view
     document.getElementById('projCount').textContent = `${projs.length}개`;
-    renderProjects(projs, tasks);
+    renderProjects(projs, tasks, issues);
+
+    // List (archive) view
+    renderList(projs, tasks, issues);
+    updateLockBadgeLabels();
   }
 
   function renderCalProjChips(projs) {
@@ -1956,10 +2370,12 @@ button, input, select, textarea {
       row.querySelector('.task-body').addEventListener('click', toggle);
       row.querySelector('.del-btn').addEventListener('click', () => {
         if (pendingDel === t.id) {
-          localStorage.removeItem(t.id);
-          pendingDel = null;
-          render();
-          showToast('할 일을 삭제했어요');
+          askAdminPassword('할 일 삭제', `「${t.title}」 할 일을 삭제하려면 관리자 암호를 입력해 주세요.`, () => {
+            localStorage.removeItem(t.id);
+            pendingDel = null;
+            render();
+            showToast('할 일을 삭제했어요');
+          });
         } else {
           pendingDel = t.id;
           render();
@@ -2014,10 +2430,12 @@ button, input, select, textarea {
       row.querySelector('.task-body').addEventListener('click', toggleGoal);
       row.querySelector('.del-btn').addEventListener('click', () => {
         if (pendingDel === g.id) {
-          localStorage.removeItem(g.id);
-          pendingDel = null;
-          render();
-          showToast('목표를 삭제했어요');
+          askAdminPassword('목표 삭제', `「${g.title}」 목표를 삭제하려면 관리자 암호를 입력해 주세요.`, () => {
+            localStorage.removeItem(g.id);
+            pendingDel = null;
+            render();
+            showToast('목표를 삭제했어요');
+          });
         } else {
           pendingDel = g.id;
           render();
@@ -2181,7 +2599,7 @@ button, input, select, textarea {
     }
   }
 
-  function renderProjects(projs, tasks) {
+  function renderProjects(projs, tasks, issues) {
     const box = document.getElementById('projList');
     box.innerHTML = '';
     if (!projs.length) {
@@ -2192,6 +2610,8 @@ button, input, select, textarea {
       const linked = tasks.filter(t => t.projId === p.id);
       const done = linked.filter(t => t.done).length;
       const pct = linked.length ? Math.round((done / linked.length) * 100) : (p.status === 'done' ? 100 : 0);
+      const linkedIssues = (issues || []).filter(i => i.projId === p.id);
+      const openIssueCount = linkedIssues.filter(i => issueStatusOf(i) !== 'done').length;
       const isConf = pendingDel === p.id;
       const card = document.createElement('div');
       card.className = 'proj-card';
@@ -2206,6 +2626,10 @@ button, input, select, textarea {
         <div class="proj-meta">${escapeHtml(p.start || '-')} ~ ${escapeHtml(p.end || '-')}</div>
         ${p.memo ? `<div class="proj-meta">${escapeHtml(p.memo)}</div>` : ''}
         <div class="proj-bar-track"><div class="proj-bar-fill" style="width:${pct}%; background:${p.color || '#2563EB'}"></div></div>
+        <div class="proj-issue-row">
+          <span class="issue-badge${linkedIssues.length ? '' : ' zero'}">문제 ${linkedIssues.length}건 (미조치 ${openIssueCount})</span>
+          <button type="button" class="cal-open-btn issue-add-p">+ 문제 기록</button>
+        </div>
         <div class="proj-foot">
           <span>할 일 ${done} / ${linked.length} (${pct}%)</span>
           <div style="display:flex; gap:4px; align-items:center;">
@@ -2219,18 +2643,8 @@ button, input, select, textarea {
           </div>
         </div>
       `;
-      card.querySelector('.edit-p').addEventListener('click', () => {
-        editProjId = p.id;
-        document.getElementById('projSheetTitle').textContent = '프로젝트 수정';
-        document.getElementById('pName').value = p.name || '';
-        document.getElementById('pStart').value = p.start || '';
-        document.getElementById('pEnd').value = p.end || '';
-        document.getElementById('pStatus').value = p.status || 'active';
-        document.getElementById('pMemo').value = p.memo || '';
-        selectedColor = p.color || '#2563EB';
-        document.querySelectorAll('#pSwatches .swatch').forEach(s => s.setAttribute('aria-pressed', String(s.dataset.color === selectedColor)));
-        openSheet('projSheet');
-      });
+      card.querySelector('.edit-p').addEventListener('click', () => openProjectEditor(p));
+      card.querySelector('.issue-add-p').addEventListener('click', () => openIssueModal(null, p.id));
       card.querySelector('.cal-open-btn').addEventListener('click', () => {
         calProjFilter = p.id;
         sessionStorage.setItem('vp:calProj', calProjFilter);
@@ -2245,10 +2659,12 @@ button, input, select, textarea {
       });
       card.querySelector('.del-p').addEventListener('click', () => {
         if (pendingDel === p.id) {
-          localStorage.removeItem(p.id);
-          pendingDel = null;
-          render();
-          showToast('프로젝트를 삭제했어요');
+          askAdminPassword('프로젝트 삭제', `「${p.name}」 프로젝트를 삭제하려면 관리자 암호를 입력해 주세요.`, () => {
+            localStorage.removeItem(p.id);
+            pendingDel = null;
+            render();
+            showToast('프로젝트를 삭제했어요');
+          });
         } else {
           pendingDel = p.id;
           render();
@@ -2374,6 +2790,9 @@ button, input, select, textarea {
 
   // Open task modal
   document.getElementById('openTaskModal').addEventListener('click', () => {
+    editTaskId = null;
+    document.getElementById('taskSheetTitle').textContent = '새 할 일';
+    document.getElementById('saveTaskBtn').textContent = '추가하기';
     document.getElementById('tTitle').value = '';
     document.getElementById('tDate').value = selectedDate;
     document.getElementById('tPrio').value = 'mid';
@@ -2384,13 +2803,21 @@ button, input, select, textarea {
     const title = document.getElementById('tTitle').value.trim();
     const date = document.getElementById('tDate').value || selectedDate;
     if (!title) { showToast('할 일 내용을 입력해 주세요'); return; }
+    const prio = document.getElementById('tPrio').value;
+    const projId = document.getElementById('tProj').value;
+    if (editTaskId) {
+      let prev = null;
+      try { prev = JSON.parse(localStorage.getItem(editTaskId)); } catch (_) {}
+      const obj = Object.assign({ id: editTaskId, done: false }, prev || {}, { id: editTaskId, title, date, prio, projId });
+      localStorage.setItem(editTaskId, JSON.stringify(obj));
+      editTaskId = null;
+      closeSheet('taskSheet');
+      render();
+      showToast('할 일을 수정했어요');
+      return;
+    }
     const id = uid('task');
-    localStorage.setItem(id, JSON.stringify({
-      id, title, date,
-      prio: document.getElementById('tPrio').value,
-      projId: document.getElementById('tProj').value,
-      done: false
-    }));
+    localStorage.setItem(id, JSON.stringify({ id, title, date, prio, projId, done: false }));
     selectedDate = date;
     sessionStorage.setItem('vp:date', selectedDate);
     closeSheet('taskSheet');
@@ -2408,16 +2835,14 @@ button, input, select, textarea {
     document.getElementById('pEnd').value = toISO(end);
     document.getElementById('pStatus').value = 'active';
     document.getElementById('pMemo').value = '';
-    selectedColor = '#2563EB';
-    document.querySelectorAll('#pSwatches .swatch').forEach(s => s.setAttribute('aria-pressed', String(s.dataset.color === selectedColor)));
+    setSelectedColor('#2563EB');
     openSheet('projSheet');
   });
   document.querySelectorAll('#pSwatches .swatch').forEach(sw => {
-    sw.addEventListener('click', () => {
-      selectedColor = sw.dataset.color;
-      document.querySelectorAll('#pSwatches .swatch').forEach(s => s.setAttribute('aria-pressed', String(s === sw)));
-    });
+    sw.addEventListener('click', () => setSelectedColor(sw.dataset.color));
   });
+  const customColorInput = document.getElementById('pCustomColor');
+  if (customColorInput) customColorInput.addEventListener('input', () => setSelectedColor(customColorInput.value));
   document.getElementById('saveProjBtn').addEventListener('click', () => {
     const name = document.getElementById('pName').value.trim();
     if (!name) { showToast('프로젝트 이름을 입력해 주세요'); return; }
@@ -2427,7 +2852,7 @@ button, input, select, textarea {
       start: document.getElementById('pStart').value,
       end: document.getElementById('pEnd').value,
       status: document.getElementById('pStatus').value,
-      color: selectedColor,
+      color: safeHex(selectedColor),
       memo: document.getElementById('pMemo').value.trim()
     }));
     closeSheet('projSheet');
@@ -2499,20 +2924,24 @@ button, input, select, textarea {
     localStorage.setItem('goal:sample-y', JSON.stringify({
       id: 'goal:sample-y', scope: 'year', key: t.slice(0, 4), title: '주간 리포트 자동화 100% 정착', projId: p2, done: false
     }));
+    localStorage.setItem('issue:sample-1', JSON.stringify({
+      id: 'issue:sample-1', projId: p1, problem: '예시) 담당 부서별 예산 항목 양식이 서로 달라 취합이 지연됨',
+      action: '', occurredAt: t, resolvedAt: '', status: 'open', updatedAt: new Date().toISOString()
+    }));
     render();
     showToast('예시 프로젝트와 일정을 채웠어요');
   });
 
   // ---------- JSON 백업 저장 · 불러오기 (오프라인 데이터 이동용) ----------
   const BACKUP_APP = 'work-planner';
-  const DATA_PREFIXES = ['proj:', 'task:', 'goal:'];
-  const BACKUP_BUCKET = { proj: 'projects', task: 'tasks', goal: 'goals' };
+  const DATA_PREFIXES = ['proj:', 'task:', 'goal:', 'issue:'];
+  const BACKUP_BUCKET = { proj: 'projects', task: 'tasks', goal: 'goals', issue: 'issues' };
 
   function collectBackupData() {
-    const out = { projects: [], tasks: [], goals: [] };
+    const out = { projects: [], tasks: [], goals: [], issues: [] };
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
-      const m = k && k.match(/^(proj|task|goal):/);
+      const m = k && k.match(/^(proj|task|goal|issue):/);
       if (!m) continue;
       try {
         const obj = JSON.parse(localStorage.getItem(k));
@@ -2522,12 +2951,13 @@ button, input, select, textarea {
     out.projects.sort((a, b) => String(a.start || '').localeCompare(String(b.start || '')));
     out.tasks.sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
     out.goals.sort((a, b) => String(a.key || '').localeCompare(String(b.key || '')));
+    out.issues.sort((a, b) => String(b.occurredAt || '').localeCompare(String(a.occurredAt || '')));
     return out;
   }
 
   function downloadBackup() {
     const data = collectBackupData();
-    const total = data.projects.length + data.tasks.length + data.goals.length;
+    const total = data.projects.length + data.tasks.length + data.goals.length + data.issues.length;
     if (!total) { showToast('저장할 데이터가 없어요'); return; }
     const payload = {
       app: BACKUP_APP,
@@ -2535,7 +2965,8 @@ button, input, select, textarea {
       exportedAt: new Date().toISOString(),
       projects: data.projects,
       tasks: data.tasks,
-      goals: data.goals
+      goals: data.goals,
+      issues: data.issues
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const d = new Date();
@@ -2547,23 +2978,24 @@ button, input, select, textarea {
     a.click();
     document.body.removeChild(a);
     setTimeout(() => URL.revokeObjectURL(a.href), 1500);
-    showToast(`백업을 저장했어요 (프로젝트 ${data.projects.length} · 할 일 ${data.tasks.length} · 목표 ${data.goals.length})`);
+    showToast(`백업을 저장했어요 (프로젝트 ${data.projects.length} · 할 일 ${data.tasks.length} · 목표 ${data.goals.length} · 문제 ${data.issues.length})`);
   }
 
   function normalizeBackup(raw) {
-    const items = { proj: [], task: [], goal: [] };
+    const items = { proj: [], task: [], goal: [], issue: [] };
     if (raw && Array.isArray(raw.projects)) {
       (raw.projects || []).forEach(o => items.proj.push(o));
       (raw.tasks || []).forEach(o => items.task.push(o));
       (raw.goals || []).forEach(o => items.goal.push(o));
+      (raw.issues || []).forEach(o => items.issue.push(o));
     } else if (raw && typeof raw === 'object') {
       Object.keys(raw).forEach(k => {
-        const m = k.match(/^(proj|task|goal):/);
+        const m = k.match(/^(proj|task|goal|issue):/);
         if (m && raw[k] && typeof raw[k] === 'object') items[m[1]].push(raw[k]);
       });
     }
     const clean = [];
-    ['proj', 'task', 'goal'].forEach(type => {
+    ['proj', 'task', 'goal', 'issue'].forEach(type => {
       items[type].forEach((o, i) => {
         if (!o || typeof o !== 'object') return;
         const id = (typeof o.id === 'string' && o.id.indexOf(type + ':') === 0)
@@ -2572,6 +3004,13 @@ button, input, select, textarea {
         if (type === 'proj') {
           obj.name = String(obj.name || '').slice(0, 80);
           if (!obj.name) return;
+        } else if (type === 'issue') {
+          obj.problem = String(obj.problem || '').slice(0, 300);
+          if (!obj.problem) return;
+          obj.action = String(obj.action || '').slice(0, 500);
+          obj.occurredAt = typeof obj.occurredAt === 'string' ? obj.occurredAt.slice(0, 10) : '';
+          obj.resolvedAt = typeof obj.resolvedAt === 'string' ? obj.resolvedAt.slice(0, 10) : '';
+          obj.status = issueStatusOf(obj);
         } else {
           obj.title = String(obj.title || '').slice(0, 120);
           if (!obj.title) return;
@@ -2589,7 +3028,7 @@ button, input, select, textarea {
       try {
         raw = JSON.parse(String(reader.result || ''));
       } catch (_) {
-        showToast('백업 파일을 읽을 수 없어요 (JSON 형식이 아님)');
+        showToast('백업 파일을 읽을 수 없어요 (파일 형식이 올바르지 않음)');
         return;
       }
       const clean = normalizeBackup(raw);
@@ -2597,22 +3036,31 @@ button, input, select, textarea {
       const p = clean.filter(x => x[0].indexOf('proj:') === 0).length;
       const t = clean.filter(x => x[0].indexOf('task:') === 0).length;
       const g = clean.filter(x => x[0].indexOf('goal:') === 0).length;
-      const ok = window.confirm(`백업 내용으로 현재 데이터를 바꿉니다.\n\n프로젝트 ${p}개 · 할 일 ${t}개 · 목표 ${g}개\n\n계속할까요? (지금 이 브라우저의 내용은 백업 내용으로 대체됩니다)`);
+      const ic = clean.filter(x => x[0].indexOf('issue:') === 0).length;
+      const applyNow = () => {
+        DATA_PREFIXES.forEach(pfx => {
+          const keys = [];
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k && k.indexOf(pfx) === 0) keys.push(k);
+          }
+          keys.forEach(k => localStorage.removeItem(k));
+        });
+        clean.forEach(pair => {
+          try { localStorage.setItem(pair[0], JSON.stringify(pair[1])); } catch (_) {}
+        });
+        pendingDel = null;
+        editIssueId = null;
+        render();
+        showToast(`백업을 불러왔어요 (프로젝트 ${p} · 할 일 ${t} · 목표 ${g} · 문제 ${ic})`);
+      };
+      if (isAdminLocked()) {
+        askAdminPassword('백업 불러오기', `백업 내용으로 현재 데이터를 덮어씁니다 (프로젝트 ${p} · 할 일 ${t} · 목표 ${g} · 문제 ${ic}). 계속하려면 관리자 암호를 입력해 주세요.`, applyNow);
+        return;
+      }
+      const ok = window.confirm(`백업 내용으로 현재 데이터를 바꿉니다.\n\n프로젝트 ${p}개 · 할 일 ${t}개 · 목표 ${g}개 · 문제 ${ic}개\n\n계속할까요? (지금 이 브라우저의 내용은 백업 내용으로 대체됩니다)`);
       if (!ok) return;
-      DATA_PREFIXES.forEach(pfx => {
-        const keys = [];
-        for (let i = 0; i < localStorage.length; i++) {
-          const k = localStorage.key(i);
-          if (k && k.indexOf(pfx) === 0) keys.push(k);
-        }
-        keys.forEach(k => localStorage.removeItem(k));
-      });
-      clean.forEach(pair => {
-        try { localStorage.setItem(pair[0], JSON.stringify(pair[1])); } catch (_) {}
-      });
-      pendingDel = null;
-      render();
-      showToast(`백업을 불러왔어요 (프로젝트 ${p} · 할 일 ${t} · 목표 ${g})`);
+      applyNow();
     };
     reader.onerror = () => showToast('백업 파일을 읽지 못했어요');
     reader.readAsText(file, 'utf-8');
@@ -2649,6 +3097,32 @@ button, input, select, textarea {
   let syncRawSet = null;
   let syncRawRemove = null;
   let syncHookInstalled = false;
+  const AUTO_SYNC_POLL_MS = 60000;
+  let autoSyncTimer = null;
+
+  /** 자동 동기화 설정 — localStorage 'cfg:autoSync' ('0' 이면 OFF, 없거나 '1' 이면 ON). 이 기기에만 저장. */
+  function autoSyncEnabled() { return localStorage.getItem('cfg:autoSync') !== '0'; }
+  function syncAutoToggleUi() {
+    const btn = document.getElementById('autoSyncToggle');
+    if (!btn) return;
+    const on = autoSyncEnabled();
+    btn.setAttribute('aria-checked', String(on));
+    btn.classList.toggle('on', on);
+  }
+  function autoSyncTick() {
+    if (document.visibilityState === 'visible' && !syncBusy && isSyncConfigured() && autoSyncEnabled()) pullAndSync();
+  }
+  function startAutoSyncTimer() {
+    if (autoSyncTimer) return;
+    if (typeof setInterval !== 'function') return;
+    autoSyncTimer = setInterval(autoSyncTick, AUTO_SYNC_POLL_MS);
+  }
+  /** 동기화 데이터 = 백업 데이터 + 관리자 삭제 암호 해시(기기 간 공유용). autoSync 설정·토큰은 포함하지 않음. */
+  function collectSyncData() {
+    const d = collectBackupData();
+    d.adminAuth = readAdminAuth() || null;
+    return d;
+  }
 
   function normalizeSyncUrl(raw) {
     let s = String(raw || '').trim();
@@ -2708,6 +3182,7 @@ button, input, select, textarea {
     else if (state === 'syncing') label = '☁️ 동기화 중…';
     else if (state === 'offline') label = '☁️ 오프라인 (저장됨)';
     else if (state === 'error') label = '☁️ 오류';
+    else if (state === 'idle' && isSyncConfigured() && !autoSyncEnabled()) label = '☁️ 수동 동기화';
     btn.textContent = label;
     btn.setAttribute('title', detail || '기기 간 자동 동기화');
   }
@@ -2733,7 +3208,7 @@ button, input, select, textarea {
   function syncErrorText(res) {
     const d = res.data || {};
     if (res.status === 401) return '❌ 토큰이 올바르지 않아요 (401). Worker의 SYNC_TOKEN Secret 값과 똑같이 입력했는지 확인해 주세요.';
-    if (res.status === 403) return '❌ 이 주소에서는 접근할 수 없어요 (403 · CORS). 앱을 https://pio-3645.github.io/work-planner-2027/ 에서 열었는지 확인해 주세요.';
+    if (res.status === 403) return '❌ 이 주소에서는 접근할 수 없어요 (403 · CORS). 앱을 https://pio-3645.github.io/work-planner/ 에서 열었는지 확인해 주세요.';
     if (res.status === 503) {
       if (d.error === 'kv_not_bound') return '❌ Worker KV 바인딩이 빠져 있어요 (PLANNER_KV). Cloudflare Settings → Bindings 에서 추가해 주세요.';
       if (d.error === 'server_token_missing') return '❌ Worker에 SYNC_TOKEN Secret이 없어요. Settings → Variables and Secrets 에서 추가해 주세요.';
@@ -2743,7 +3218,7 @@ button, input, select, textarea {
     }
     if (res.status === 404) return '❌ Worker 주소가 맞지 않아요 (404). 주소를 다시 확인해 주세요.';
     if (res.status === 413) return '❌ 보낼 내용이 너무 커요 (최대 512 KB · 413).';
-    if (res.status === 400) return '❌ 요청 형식이 올바르지 않아요 (400)' + (d.message ? ' — ' + d.message : '');
+    if (res.status === 400) return '❌ 요청 형식이 올바르지 않아요 (400) — 보내는 내용을 확인해 주세요.';
     return '❌ 동기화에 실패했어요 (HTTP ' + res.status + ')' + (d.message ? ' — ' + d.message : '');
   }
 
@@ -2775,10 +3250,12 @@ button, input, select, textarea {
   }
 
   function localDataCount(d) {
-    return ((d && d.projects) ? d.projects.length : 0) + ((d && d.tasks) ? d.tasks.length : 0) + ((d && d.goals) ? d.goals.length : 0);
+    return ((d && d.projects) ? d.projects.length : 0) + ((d && d.tasks) ? d.tasks.length : 0) + ((d && d.goals) ? d.goals.length : 0) + ((d && d.issues) ? d.issues.length : 0);
   }
 
-  /** 원격 data를 localStorage에 그대로 반영 (proj:/task:/goal: 키만 교체, 동기화 설정은 건드리지 않음). */
+  /** 원격 data를 localStorage에 그대로 반영 (proj:/task:/goal: 키만 교체, 동기화 설정은 건드리지 않음).
+   *  issues 는 원격 응답에 배열이 있을 때만 교체한다 — 구버전 Worker(v1.0.0)는 issues 필드를 돌려주지 않으므로
+   *  이 기기의 문제 기록이 지워지지 않는다. */
   function applyRemoteData(data) {
     const keys = [];
     for (let i = 0; i < localStorage.length; i++) {
@@ -2795,6 +3272,30 @@ button, input, select, textarea {
         }
       });
     });
+    if (data && Array.isArray(data.issues)) {
+      const ikeys = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && /^issue:/.test(k)) ikeys.push(k);
+      }
+      ikeys.forEach(k => syncRawRemove(k));
+      data.issues.forEach(o => {
+        if (o && typeof o === 'object' && typeof o.id === 'string' && /^issue:/.test(o.id)) {
+          try { syncRawSet(o.id, JSON.stringify(o)); } catch (_) {}
+        }
+      });
+    }
+    // 관리자 삭제 암호 해시(adminAuth) — 원격이 이 필드를 줄 때(Worker v1.1.0+)만 반영. null 이면 잠금 해제.
+    if (data && Object.prototype.hasOwnProperty.call(data, 'adminAuth')) {
+      const aa = data.adminAuth;
+      if (aa && typeof aa === 'object' && typeof aa.salt === 'string' && typeof aa.hash === 'string' && aa.salt && aa.hash) {
+        try { syncRawSet(ADMIN_AUTH_KEY, JSON.stringify({ v: 1, salt: aa.salt, hash: aa.hash, updatedAt: typeof aa.updatedAt === 'string' ? aa.updatedAt : new Date().toISOString() })); } catch (_) {}
+      } else if (aa === null) {
+        syncRawRemove(ADMIN_AUTH_KEY);
+      }
+      if (typeof renderAdminSection === 'function') renderAdminSection();
+      if (typeof updateLockBadgeLabels === 'function') updateLockBadgeLabels();
+    }
     pendingDel = null;
   }
 
@@ -2806,7 +3307,7 @@ button, input, select, textarea {
    *  · 그 외 같은 id → 원격 우선
    */
   function mergeSyncData(remoteData, localData, pending) {
-    const out = { projects: [], tasks: [], goals: [] };
+    const out = { projects: [], tasks: [], goals: [], issues: [] };
     const buckets = [['projects', /^proj:/], ['tasks', /^task:/], ['goals', /^goal:/]];
     const deleted = pending.deleted || {};
     const changed = pending.changed || {};
@@ -2823,9 +3324,37 @@ button, input, select, textarea {
       });
       out[pair[0]] = Array.from(map.values());
     });
+    // issues: 원격이 issues 배열을 줄 때만 원격과 합친다. 구버전 Worker(v1.0.0) 응답에는 없으므로 이 기기 기록을 그대로 유지.
+    if (remoteData && Array.isArray(remoteData.issues)) {
+      const imap = new Map();
+      remoteData.issues.forEach(o => { if (o && typeof o.id === 'string' && /^issue:/.test(o.id)) imap.set(o.id, o); });
+      Object.keys(deleted).forEach(id => { if (imap.has(id)) imap.delete(id); });
+      const lissues = (localData && Array.isArray(localData.issues)) ? localData.issues : [];
+      lissues.forEach(o => {
+        if (!o || typeof o.id !== 'string' || !/^issue:/.test(o.id)) return;
+        if (deleted[o.id]) return;
+        if (changed[o.id] || !imap.has(o.id)) imap.set(o.id, o);
+      });
+      out.issues = Array.from(imap.values());
+    } else {
+      const lissues = (localData && Array.isArray(localData.issues)) ? localData.issues : [];
+      out.issues = lissues.filter(o => o && typeof o.id === 'string' && /^issue:/.test(o.id) && !deleted[o.id]);
+    }
+    // adminAuth: 원격이 이 필드를 줄 때(Worker v1.1.0+)만 합친다. 구버전 Worker 면 이 기기 값을 그대로 보낸다.
+    const localAuth = (localData && localData.adminAuth && typeof localData.adminAuth === 'object') ? localData.adminAuth : null;
+    if (remoteData && Object.prototype.hasOwnProperty.call(remoteData, 'adminAuth')) {
+      const remoteAuth = remoteData.adminAuth && typeof remoteData.adminAuth === 'object' ? remoteData.adminAuth : null;
+      if (changed[ADMIN_AUTH_KEY]) out.adminAuth = localAuth;
+      else if (deleted[ADMIN_AUTH_KEY]) out.adminAuth = null;
+      else if (localAuth && remoteAuth) out.adminAuth = (String(localAuth.updatedAt || '') >= String(remoteAuth.updatedAt || '')) ? localAuth : remoteAuth;
+      else out.adminAuth = localAuth || remoteAuth || null;
+    } else {
+      out.adminAuth = localAuth;
+    }
     out.projects.sort((a, b) => String(a.start || '').localeCompare(String(b.start || '')));
     out.tasks.sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
     out.goals.sort((a, b) => String(a.key || '').localeCompare(String(b.key || '')));
+    out.issues.sort((a, b) => String(b.occurredAt || '').localeCompare(String(a.occurredAt || '')));
     return out;
   }
 
@@ -2840,7 +3369,7 @@ button, input, select, textarea {
   /** PUT /sync 를 보내고, 409 면 최신 원격과 합쳐 다시 보낸다 (최대 3회). */
   async function runSyncPush(baseVersion, localData) {
     let base = baseVersion;
-    let local = localData || collectBackupData();
+    let local = localData || collectSyncData();
     for (let attempt = 0; attempt < SYNC_MAX_ATTEMPTS; attempt++) {
       const seqBefore = syncPendingSeq;
       let res;
@@ -2862,8 +3391,8 @@ button, input, select, textarea {
       }
       if (res.status === 409) {
         const remote = res.data || {};
-        const remoteData = remote.empty ? { projects: [], tasks: [], goals: [] } : (remote.data || { projects: [], tasks: [], goals: [] });
-        const merged = mergeSyncData(remoteData, collectBackupData(), readSyncPending());
+        const remoteData = remote.empty ? { projects: [], tasks: [], goals: [], issues: [] } : (remote.data || { projects: [], tasks: [], goals: [], issues: [] });
+        const merged = mergeSyncData(remoteData, collectSyncData(), readSyncPending());
         applyRemoteData(merged);
         render();
         base = (typeof remote.version === 'number' && remote.version >= 0) ? remote.version : 0;
@@ -2915,7 +3444,7 @@ button, input, select, textarea {
         return;
       }
       const remote = res.data;
-      const local = collectBackupData();
+      const local = collectSyncData();
       const pending = readSyncPending();
       const remoteVersion = (typeof remote.version === 'number' && remote.version >= 0) ? remote.version : 0;
       const localVersion = getSyncVersion();
@@ -2985,6 +3514,8 @@ button, input, select, textarea {
     } else {
       setSyncStatus('아직 설정되지 않았어요. Worker 주소와 토큰을 입력하고 저장해 주세요.', '');
     }
+    renderAdminSection();
+    syncAutoToggleUi();
     openSheet('syncSheet');
   }
 
@@ -3005,9 +3536,13 @@ button, input, select, textarea {
     syncHookInstalled = true;
   }
 
-  /** proj:/task:/goal: 가 바뀌면 어떤 항목이 바뀌었는지(pending) 기록하고, 설정돼 있으면 1.2초 뒤 보낸다. */
+  /** proj:/task:/goal:/issue: 항목과 관리자 삭제 암호(cfg:adminAuth)가 바뀌면 pending 에 기록하고,
+   *  동기화가 설정돼 있고 자동 동기화가 ON 이면 1.2초 뒤 보낸다. */
+  function isSyncTrackedKey(key) {
+    return /^(proj|task|goal|issue):/.test(key) || key === ADMIN_AUTH_KEY;
+  }
   function noteLocalDataChange(key, kind) {
-    if (!/^(proj|task|goal):/.test(key)) return;
+    if (!isSyncTrackedKey(key)) return;
     syncPendingSeq++;
     const p = readSyncPending();
     if (kind === 'remove') {
@@ -3018,10 +3553,27 @@ button, input, select, textarea {
       delete p.deleted[key];
     }
     writeSyncPending(p);
-    if (isSyncConfigured()) scheduleSyncPush();
+    if (isSyncConfigured() && autoSyncEnabled()) scheduleSyncPush();
   }
 
   document.getElementById('syncStatusBtn').addEventListener('click', openSyncModal);
+
+  document.getElementById('autoSyncToggle').addEventListener('click', () => {
+    const next = !autoSyncEnabled();
+    localStorage.setItem('cfg:autoSync', next ? '1' : '0');
+    syncAutoToggleUi();
+    if (next) {
+      if (isSyncConfigured()) {
+        setSyncStatus('☁️ 자동 동기화를 켰어요. 클라우드와 맞추는 중…', '');
+        pullAndSync();
+      }
+    } else {
+      if (syncDebounceTimer) { clearTimeout(syncDebounceTimer); syncDebounceTimer = null; }
+      syncAgain = false;
+      setSyncBadge('idle', '자동 동기화 꺼짐 — 「지금 동기화」로 직접 맞출 수 있어요');
+      setSyncStatus('⏸ 자동 동기화를 껐어요. 변경 내용은 「지금 동기화」를 누를 때만 서버로 보내요.', 'warn');
+    }
+  });
 
   document.getElementById('syncTokenToggle').addEventListener('click', () => {
     const inp = document.getElementById('syncTokenInput');
@@ -3128,9 +3680,16 @@ button, input, select, textarea {
   });
 
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && isSyncConfigured() && syncState !== 'syncing') pullAndSync();
+    if (document.visibilityState === 'visible' && isSyncConfigured() && autoSyncEnabled() && syncState !== 'syncing') pullAndSync();
   });
-  window.addEventListener('online', () => { if (isSyncConfigured()) pullAndSync(); });
+  window.addEventListener('online', () => {
+    if (!isSyncConfigured() || !autoSyncEnabled()) return;
+    // 보내지 못한 변경(pending)이 있거나 마지막 동기화가 오래됐으면 자동으로 다시 맞춘다.
+    const pending = hasSyncPending();
+    const lastAt = getSyncAt() ? new Date(getSyncAt()).getTime() : 0;
+    const stale = !lastAt || (Date.now() - lastAt > AUTO_SYNC_POLL_MS);
+    if (pending || stale) pullAndSync();
+  });
   window.addEventListener('offline', () => {
     if (isSyncConfigured()) {
       setSyncBadge('offline');
@@ -3138,13 +3697,573 @@ button, input, select, textarea {
     }
   });
 
+
+  // ---------- 📋 리스트(보관함) · 문제(이슈) · 관리자 보안 UI ----------
+  const ICON_PENCIL = '<svg class="glyph glyph-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path><path d="m15 5 4 4"></path></svg>';
+  const ICON_TRASH = '<svg class="glyph glyph-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" x2="10" y1="11" y2="17"></line><line x1="14" x2="14" y1="11" y2="17"></line></svg>';
+
+  function updateLockBadgeLabels() {
+    const locked = isAdminLocked();
+    ['listLockBtn', 'projLockBtn'].forEach(id => {
+      const btn = document.getElementById(id);
+      if (!btn) return;
+      btn.textContent = locked ? '🔒 보호 ON' : '🔓 암호 미설정';
+      btn.classList.toggle('on', locked);
+      btn.setAttribute('aria-label', locked ? '관리자 삭제 잠금 켜짐 — 눌러서 설정' : '관리자 삭제 잠금 꺼짐 — 눌러서 암호 설정');
+    });
+  }
+
+  function openAdminSettings() {
+    renderAdminSection();
+    const adminSheetEl = document.getElementById('adminSheet');
+    if (adminSheetEl) {
+      openSheet('adminSheet');
+      return;
+    }
+    if (typeof openSyncModal === 'function') {
+      openSyncModal();
+      setTimeout(() => {
+        const sec = document.getElementById('adminSec');
+        if (sec && typeof sec.scrollIntoView === 'function') sec.scrollIntoView({ block: 'nearest' });
+      }, 80);
+    }
+  }
+
+  function renderAdminSection() {
+    const stateEl = document.getElementById('adminStateBadge');
+    const unsetBox = document.getElementById('adminUnsetBox');
+    const setBox = document.getElementById('adminSetBox');
+    if (!stateEl || !unsetBox || !setBox) return;
+    const auth = readAdminAuth();
+    const locked = !!auth;
+    stateEl.textContent = locked ? '🔒 보호 ON' : '🔓 암호 미설정';
+    stateEl.classList.toggle('on', locked);
+    const meta = document.getElementById('adminMeta');
+    const titleEl = document.getElementById('adminFormTitle');
+    const setBtn = document.getElementById('adminSetBtn');
+    const cancelBtn = document.getElementById('adminSetCancel');
+    if (locked && !adminChangeMode) {
+      unsetBox.classList.add('hidden');
+      setBox.classList.remove('hidden');
+      if (meta) meta.textContent = (auth.updatedAt ? `마지막 변경: ${String(auth.updatedAt).slice(0, 10)} · ` : '') + '이 기기(브라우저)에만 저장됨';
+    } else {
+      setBox.classList.add('hidden');
+      unsetBox.classList.remove('hidden');
+      if (titleEl) titleEl.textContent = adminChangeMode ? '새 삭제 암호 입력 (4자 이상)' : '삭제 암호 설정 (4자 이상)';
+      if (setBtn) setBtn.textContent = adminChangeMode ? '암호 변경 저장' : '삭제 암호 설정';
+      if (cancelBtn) cancelBtn.classList.toggle('hidden', !adminChangeMode);
+      const pw1 = document.getElementById('adminNewPw');
+      const pw2 = document.getElementById('adminNewPw2');
+      const err = document.getElementById('adminSetErr');
+      if (pw1) pw1.value = '';
+      if (pw2) pw2.value = '';
+      if (err) err.textContent = '';
+    }
+  }
+
+  function openProjectEditor(p) {
+    editProjId = p.id;
+    document.getElementById('projSheetTitle').textContent = '프로젝트 수정';
+    document.getElementById('pName').value = p.name || '';
+    document.getElementById('pStart').value = p.start || '';
+    document.getElementById('pEnd').value = p.end || '';
+    document.getElementById('pStatus').value = p.status || 'active';
+    document.getElementById('pMemo').value = p.memo || '';
+    setSelectedColor(p.color || '#2563EB');
+    openSheet('projSheet');
+  }
+
+  function openTaskEditor(t) {
+    editTaskId = t.id;
+    document.getElementById('taskSheetTitle').textContent = '할 일 수정';
+    document.getElementById('tTitle').value = t.title || '';
+    document.getElementById('tDate').value = t.date || selectedDate;
+    document.getElementById('tPrio').value = t.prio || 'mid';
+    fillProjSelect(document.getElementById('tProj'), true);
+    document.getElementById('tProj').value = (t.projId && readAll('proj:').some(p => p.id === t.projId)) ? t.projId : '';
+    document.getElementById('saveTaskBtn').textContent = '저장하기';
+    openSheet('taskSheet');
+  }
+
+  function openIssueModal(issue, defaultProj) {
+    editIssueId = issue ? issue.id : null;
+    document.getElementById('issueSheetTitle').textContent = issue ? '문제 기록 수정' : '문제 기록 추가';
+    fillProjSelect(document.getElementById('iProj'), true);
+    const wantProj = issue ? (issue.projId || '') : (defaultProj || '');
+    document.getElementById('iProj').value = (wantProj && readAll('proj:').some(p => p.id === wantProj)) ? wantProj : '';
+    document.getElementById('iProblem').value = issue ? (issue.problem || '') : '';
+    document.getElementById('iAction').value = issue ? (issue.action || '') : '';
+    document.getElementById('iOccurredAt').value = issue ? (issue.occurredAt || todayISO()) : todayISO();
+    document.getElementById('iResolvedAt').value = issue ? (issue.resolvedAt || '') : '';
+    document.getElementById('iStatus').value = issue ? issueStatusOf(issue) : 'open';
+    document.getElementById('issueErr').textContent = '';
+    document.getElementById('deleteIssueBtn').classList.toggle('hidden', !issue);
+    openSheet('issueSheet');
+  }
+
+  function renderCalIssues(items, projMap) {
+    const box = document.getElementById('calIssuePanel');
+    if (!box) return;
+    if (!items.length) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+    box.classList.remove('hidden');
+    box.innerHTML = `<div class="cal-issue-head"><span>이 날짜의 문제 기록 ${items.length}건</span></div>` + items.map(i => {
+      const p = i.projId ? projMap[i.projId] : null;
+      const st = issueStatusOf(i);
+      const tags = [];
+      if (i.occurredAt === selectedDate) tags.push('발생');
+      if (i.resolvedAt === selectedDate) tags.push('조치 완료');
+      return `<button type="button" class="cal-issue-item" data-issue="${escapeHtml(i.id)}"><span class="issue-status ${st}">${ISSUE_STATUS_LABEL[st] || '미조치'}</span><span class="cal-issue-item-text">${escapeHtml(i.problem)}${p ? ' · ' + escapeHtml(p.name) : ''}</span><span class="cal-issue-item-meta">${escapeHtml(tags.join(' · '))}</span></button>`;
+    }).join('');
+    box.querySelectorAll('.cal-issue-item').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const it = items.find(x => x.id === btn.dataset.issue);
+        if (it) openIssueModal(it, it.projId || '');
+      });
+    });
+  }
+
+  function makeListProjRow(p, tasks, issues) {
+    const linked = tasks.filter(t => t.projId === p.id);
+    const done = linked.filter(t => t.done).length;
+    const pct = linked.length ? Math.round((done / linked.length) * 100) : (p.status === 'done' ? 100 : 0);
+    const linkedIssues = issues.filter(i => i.projId === p.id);
+    const openIssues = linkedIssues.filter(i => issueStatusOf(i) !== 'done').length;
+    const isConf = pendingDel === p.id;
+    const card = document.createElement('div');
+    card.className = 'proj-card';
+    card.innerHTML = `
+      <div class="proj-top">
+        <div class="proj-title-row">
+          <span class="dot" style="background:${p.color || '#2563EB'}; width:10px; height:10px;"></span>
+          <h3 class="proj-title">${escapeHtml(p.name)}</h3>
+        </div>
+        <span class="tag status-${p.status || 'active'}">${STATUS_LABEL[p.status] || '진행 중'}</span>
+      </div>
+      <div class="proj-meta">${escapeHtml(p.start || '-')} ~ ${escapeHtml(p.end || '-')}</div>
+      ${p.memo ? `<div class="proj-meta">${escapeHtml(p.memo)}</div>` : ''}
+      <div class="proj-bar-track"><div class="proj-bar-fill" style="width:${pct}%; background:${p.color || '#2563EB'}"></div></div>
+      <div class="proj-issue-row">
+        <span class="issue-badge${linkedIssues.length ? '' : ' zero'}">문제 ${linkedIssues.length}건 (미조치 ${openIssues})</span>
+        <button type="button" class="cal-open-btn issue-add-p">+ 문제 기록</button>
+      </div>
+      <div class="proj-foot">
+        <span>할 일 ${done} / ${linked.length} (${pct}%)</span>
+        <div style="display:flex; gap:4px; align-items:center;">
+          <button type="button" class="del-btn edit-p" aria-label="수정">${ICON_PENCIL}</button>
+          <button type="button" class="del-btn del-p${isConf ? ' confirm' : ''}" aria-label="삭제">${isConf ? '삭제' : ICON_TRASH}</button>
+        </div>
+      </div>
+    `;
+    card.querySelector('.edit-p').addEventListener('click', () => openProjectEditor(p));
+    card.querySelector('.issue-add-p').addEventListener('click', () => openIssueModal(null, p.id));
+    card.querySelector('.del-p').addEventListener('click', () => {
+      if (pendingDel === p.id) {
+        askAdminPassword('프로젝트 삭제', `「${p.name}」 프로젝트를 삭제하려면 관리자 암호를 입력해 주세요.`, () => {
+          localStorage.removeItem(p.id);
+          pendingDel = null;
+          render();
+          showToast('프로젝트를 삭제했어요');
+        });
+      } else {
+        pendingDel = p.id;
+        render();
+      }
+    });
+    return card;
+  }
+
+  function makeListTaskRow(t, projMap) {
+    const p = t.projId ? projMap[t.projId] : null;
+    const isConf = pendingDel === t.id;
+    const row = document.createElement('div');
+    row.className = 'task-row';
+    row.innerHTML = `
+      <button type="button" class="chk${t.done ? ' done' : ''}" role="checkbox" aria-checked="${t.done ? 'true' : 'false'}" aria-label="${escapeHtml((t.done ? '완료 해제' : '완료 표시') + ': ' + t.title)}">
+        <span class="chk-box" aria-hidden="true">${t.done ? '✓' : ''}</span>
+      </button>
+      <div class="task-body">
+        <div class="task-title${t.done ? ' done' : ''}">${escapeHtml(t.title)}</div>
+        <div class="task-meta">
+          <span>${escapeHtml(fmtDateDot(t.date))}</span>
+          ${p ? `<span class="dot" style="background:${p.color || '#2563EB'}"></span><span>${escapeHtml(p.name)}</span>` : ''}
+          <span class="tag ${t.prio || 'mid'}">${PRIO_LABEL[t.prio] || '보통'}</span>
+          <span class="tag ${t.done ? 'status-done' : 'status-active'}">${t.done ? '완료' : '진행중'}</span>
+        </div>
+      </div>
+      <button type="button" class="list-edit-btn edit-t" aria-label="할 일 수정">${ICON_PENCIL}</button>
+      <button type="button" class="del-btn del-t${isConf ? ' confirm' : ''}" aria-label="삭제">${isConf ? '삭제' : ICON_TRASH}</button>
+    `;
+    const toggle = () => {
+      t.done = !t.done;
+      localStorage.setItem(t.id, JSON.stringify(t));
+      render();
+    };
+    row.querySelector('.chk').addEventListener('click', toggle);
+    row.querySelector('.task-body').addEventListener('click', toggle);
+    row.querySelector('.edit-t').addEventListener('click', () => openTaskEditor(t));
+    row.querySelector('.del-t').addEventListener('click', () => {
+      if (pendingDel === t.id) {
+        askAdminPassword('할 일 삭제', `「${t.title}」 할 일을 삭제하려면 관리자 암호를 입력해 주세요.`, () => {
+          localStorage.removeItem(t.id);
+          pendingDel = null;
+          render();
+          showToast('할 일을 삭제했어요');
+        });
+      } else {
+        pendingDel = t.id;
+        render();
+      }
+    });
+    return row;
+  }
+
+  function makeListIssueRow(i, projMap) {
+    const p = i.projId ? projMap[i.projId] : null;
+    const st = issueStatusOf(i);
+    const isConf = pendingDel === i.id;
+    const row = document.createElement('div');
+    row.className = 'issue-row';
+    row.innerHTML = `
+      <div class="issue-top">
+        <span class="issue-status ${st}">${ISSUE_STATUS_LABEL[st] || '미조치'}</span>
+        ${p ? `<span class="issue-proj"><span class="dot" style="background:${p.color || '#2563EB'}"></span>${escapeHtml(p.name)}</span>` : '<span class="tag status-plan">공통</span>'}
+      </div>
+      <div class="issue-problem">${escapeHtml(i.problem)}</div>
+      <div class="issue-action${i.action ? '' : ' empty-action'}">${i.action ? '조치: ' + escapeHtml(i.action) : '조치 내용이 아직 없어요'}</div>
+      <div class="issue-dates">
+        <span>문제 발생일 ${escapeHtml(fmtDateDot(i.occurredAt) || '-')}</span>
+        <span>조치 완료일 ${i.resolvedAt ? escapeHtml(fmtDateDot(i.resolvedAt)) : '미완료'}</span>
+      </div>
+      <div class="issue-foot">
+        <span class="issue-proj">${i.updatedAt ? '수정 ' + escapeHtml(String(i.updatedAt).slice(0, 10)) : ''}</span>
+        <div class="issue-foot-actions">
+          ${st !== 'done' ? '<button type="button" class="issue-done-btn">조치 완료</button>' : ''}
+          <button type="button" class="issue-edit-btn edit-i" aria-label="문제 기록 수정">${ICON_PENCIL}</button>
+          <button type="button" class="del-btn del-i${isConf ? ' confirm' : ''}" aria-label="문제 기록 삭제">${isConf ? '삭제' : ICON_TRASH}</button>
+        </div>
+      </div>
+    `;
+    const doneBtn = row.querySelector('.issue-done-btn');
+    if (doneBtn) doneBtn.addEventListener('click', () => {
+      i.resolvedAt = todayISO();
+      i.status = 'done';
+      i.updatedAt = new Date().toISOString();
+      localStorage.setItem(i.id, JSON.stringify(i));
+      render();
+      showToast('조치 완료로 표시했어요');
+    });
+    row.querySelector('.edit-i').addEventListener('click', () => openIssueModal(i, i.projId || ''));
+    row.querySelector('.del-i').addEventListener('click', () => {
+      if (pendingDel === i.id) {
+        askAdminPassword('문제 기록 삭제', `「${i.problem}」 문제 기록을 삭제하려면 관리자 암호를 입력해 주세요.`, () => {
+          localStorage.removeItem(i.id);
+          pendingDel = null;
+          render();
+          showToast('문제 기록을 삭제했어요');
+        });
+      } else {
+        pendingDel = i.id;
+        render();
+      }
+    });
+    return row;
+  }
+
+  function getFilteredList(projs, tasks, issues) {
+    const sub = listSub;
+    const q = listSearch.trim().toLowerCase();
+    const pf = listProjFilter;
+    const matchProj = (projId) => {
+      if (!pf) return true;
+      if (pf === '__none__') return !projId;
+      return projId === pf;
+    };
+    if (sub === 'proj') {
+      let rows = projs.slice();
+      if (pf) rows = pf === '__none__' ? [] : rows.filter(p => p.id === pf);
+      if (listStatus === 'active') rows = rows.filter(p => (p.status || 'active') !== 'done');
+      else if (listStatus === 'done') rows = rows.filter(p => p.status === 'done');
+      if (q) rows = rows.filter(p => (String(p.name || '') + ' ' + String(p.memo || '')).toLowerCase().indexOf(q) !== -1);
+      rows.sort((a, b) => String(b.start || '').localeCompare(String(a.start || '')));
+      return rows;
+    }
+    if (sub === 'task') {
+      let rows = tasks.slice();
+      rows = rows.filter(t => matchProj(t.projId || ''));
+      if (listStatus === 'open') rows = rows.filter(t => !t.done);
+      else if (listStatus === 'done') rows = rows.filter(t => t.done);
+      if (q) rows = rows.filter(t => {
+        const p = t.projId ? projs.find(x => x.id === t.projId) : null;
+        return (String(t.title || '') + ' ' + (p ? p.name : '')).toLowerCase().indexOf(q) !== -1;
+      });
+      rows.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || (b.done ? 1 : 0) - (a.done ? 1 : 0));
+      return rows;
+    }
+    let rows = issues.slice();
+    rows = rows.filter(i => matchProj(i.projId || ''));
+    if (listStatus !== 'all') rows = rows.filter(i => issueStatusOf(i) === listStatus);
+    if (q) rows = rows.filter(i => {
+      const p = i.projId ? projs.find(x => x.id === i.projId) : null;
+      return (String(i.problem || '') + ' ' + String(i.action || '') + ' ' + (p ? p.name : '')).toLowerCase().indexOf(q) !== -1;
+    });
+    rows.sort((a, b) => String(b.occurredAt || '').localeCompare(String(a.occurredAt || '')) || String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
+    return rows;
+  }
+
+  function renderList(projs, tasks, issues) {
+    const total = projs.length + tasks.length + issues.length;
+    document.getElementById('listTotalCount').textContent = `${total}건`;
+    document.querySelectorAll('.sub-tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.sub === listSub)));
+    const searchEl = document.getElementById('listSearch');
+    if (searchEl.value !== listSearch) searchEl.value = listSearch;
+    const selEl = document.getElementById('listProjFilter');
+    const projMap = Object.fromEntries(projs.map(p => [p.id, p]));
+    if (listProjFilter && listProjFilter !== '__none__' && !projMap[listProjFilter]) {
+      listProjFilter = '';
+      sessionStorage.setItem('vp:listProj', '');
+    }
+    const opts = [['', '전체 프로젝트']].concat(projs.map(p => [p.id, p.name])).concat(listSub === 'proj' ? [] : [['__none__', '공통 (프로젝트 없음)']]);
+    selEl.innerHTML = '';
+    opts.forEach(pair => {
+      const o = document.createElement('option');
+      o.value = pair[0];
+      o.textContent = pair[1];
+      selEl.appendChild(o);
+    });
+    selEl.value = listProjFilter;
+
+    const chips = listSub === 'issue'
+      ? [['all', '전체'], ['open', '미조치'], ['working', '조치중'], ['done', '조치 완료']]
+      : [['all', '전체'], ['active', '진행중'], ['done', '완료']];
+    const chipBox = document.getElementById('listStatusChips');
+    chipBox.innerHTML = '';
+    chips.forEach(pair => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'list-chip';
+      b.textContent = pair[1];
+      b.setAttribute('aria-pressed', String(listStatus === pair[0]));
+      b.addEventListener('click', () => { listStatus = pair[0]; render(); });
+      chipBox.appendChild(b);
+    });
+
+    const rows = getFilteredList(projs, tasks, issues);
+    const allCount = listSub === 'proj' ? projs.length : (listSub === 'task' ? tasks.length : issues.length);
+    document.getElementById('listCountLine').textContent = rows.length === allCount
+      ? `${rows.length}건`
+      : `${rows.length}건 표시 (전체 ${allCount}건)`;
+
+    const addBtn = document.getElementById('listAddIssueBtn');
+    addBtn.classList.toggle('hidden', listSub !== 'issue');
+
+    const box = document.getElementById('listItems');
+    box.innerHTML = '';
+    if (!rows.length) {
+      const msg = listSub === 'proj' ? '조건에 맞는 프로젝트가 없어요.' : (listSub === 'task' ? '조건에 맞는 할 일이 없어요.' : '조건에 맞는 문제 기록이 없어요.<br>위 「+ 문제 기록」 버튼으로 첫 문제를 남겨 보세요.');
+      box.innerHTML = `<div class="empty">${msg}</div>`;
+      return;
+    }
+    if (listSub === 'proj') rows.forEach(p => box.appendChild(makeListProjRow(p, tasks, issues)));
+    else if (listSub === 'task') rows.forEach(t => box.appendChild(makeListTaskRow(t, projMap)));
+    else rows.forEach(i => box.appendChild(makeListIssueRow(i, projMap)));
+  }
+
+  function csvCell(v) {
+    const s = String(v == null ? '' : v);
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  function downloadListCsv() {
+    const projs = readAll('proj:');
+    const tasks = readAll('task:');
+    const issues = readAll('issue:');
+    const projMap = Object.fromEntries(projs.map(p => [p.id, p]));
+    const rows = getFilteredList(projs, tasks, issues);
+    if (!rows.length) { showToast('저장할 항목이 없어요'); return; }
+    let header = [];
+    let lines = [];
+    if (listSub === 'proj') {
+      header = ['프로젝트', '상태', '시작일', '마감일', '할 일 완료', '할 일 전체', '진행률(%)', '문제 건수', '미조치', '메모'];
+      lines = rows.map(p => {
+        const linked = tasks.filter(t => t.projId === p.id);
+        const done = linked.filter(t => t.done).length;
+        const pct = linked.length ? Math.round((done / linked.length) * 100) : (p.status === 'done' ? 100 : 0);
+        const linkedIssues = issues.filter(i => i.projId === p.id);
+        return [p.name, STATUS_LABEL[p.status] || '진행 중', p.start || '', p.end || '', done, linked.length, pct, linkedIssues.length, linkedIssues.filter(i => issueStatusOf(i) !== 'done').length, p.memo || ''];
+      });
+    } else if (listSub === 'task') {
+      header = ['날짜', '할 일', '프로젝트', '우선순위', '상태'];
+      lines = rows.map(t => {
+        const p = t.projId ? projMap[t.projId] : null;
+        return [t.date || '', t.title || '', p ? p.name : '공통', PRIO_LABEL[t.prio] || '보통', t.done ? '완료' : '진행중'];
+      });
+    } else {
+      header = ['문제 발생일', '조치 완료일', '상태', '프로젝트', '문제 발생', '조치'];
+      lines = rows.map(i => {
+        const p = i.projId ? projMap[i.projId] : null;
+        return [i.occurredAt || '', i.resolvedAt || '', ISSUE_STATUS_LABEL[issueStatusOf(i)] || '미조치', p ? p.name : '공통', i.problem || '', i.action || ''];
+      });
+    }
+    const csv = '\uFEFF' + [header].concat(lines).map(r => r.map(csvCell).join(',')).join('\r\n') + '\r\n';
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const d = new Date();
+    const stamp = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}`;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `work-planner-${listSub}-${stamp}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+    showToast(`엑셀용 파일을 저장했어요 (${rows.length}건)`);
+  }
+
+  function setSelectedColor(color) {
+    selectedColor = safeHex(color);
+    const swatches = document.querySelectorAll('#pSwatches .swatch');
+    let isPreset = false;
+    swatches.forEach(s => {
+      const match = String(s.dataset.color || '').toLowerCase() === selectedColor.toLowerCase();
+      s.setAttribute('aria-pressed', String(match));
+      if (match) isPreset = true;
+    });
+    const custom = document.getElementById('pCustomColor');
+    const wrap = document.getElementById('pCustomWrap');
+    if (custom) custom.value = selectedColor;
+    if (wrap) wrap.classList.toggle('active', !isPreset);
+  }
+
+  document.querySelectorAll('.sub-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      listSub = btn.dataset.sub;
+      listStatus = 'all';
+      pendingDel = null;
+      sessionStorage.setItem('vp:listSub', listSub);
+      render();
+    });
+  });
+  document.getElementById('listSearch').addEventListener('input', e => { listSearch = e.target.value || ''; render(); });
+  document.getElementById('listProjFilter').addEventListener('change', e => {
+    listProjFilter = e.target.value || '';
+    sessionStorage.setItem('vp:listProj', listProjFilter);
+    render();
+  });
+  document.getElementById('listCsvBtn').addEventListener('click', downloadListCsv);
+  document.getElementById('listAddIssueBtn').addEventListener('click', () => {
+    const def = (listProjFilter && listProjFilter !== '__none__') ? listProjFilter : '';
+    openIssueModal(null, def);
+  });
+  document.getElementById('listLockBtn').addEventListener('click', openAdminSettings);
+  document.getElementById('projLockBtn').addEventListener('click', openAdminSettings);
+
+  // 문제 기록 모달
+  document.getElementById('saveIssueBtn').addEventListener('click', () => {
+    const problemEl = document.getElementById('iProblem');
+    const err = document.getElementById('issueErr');
+    const problem = problemEl.value.trim();
+    if (!problem) { err.textContent = '문제 발생 내용을 입력해 주세요.'; problemEl.focus(); return; }
+    err.textContent = '';
+    const action = document.getElementById('iAction').value.trim();
+    let status = document.getElementById('iStatus').value;
+    let resolvedAt = document.getElementById('iResolvedAt').value || '';
+    if (resolvedAt && status !== 'done') status = 'done';
+    if (status === 'done' && !resolvedAt) resolvedAt = todayISO();
+    if (status !== 'done') resolvedAt = '';
+    const occurredAt = document.getElementById('iOccurredAt').value || todayISO();
+    const projId = document.getElementById('iProj').value || '';
+    const isEdit = !!editIssueId;
+    const id = editIssueId || uid('issue');
+    let old = null;
+    if (editIssueId) { try { old = JSON.parse(localStorage.getItem(editIssueId)); } catch (_) {} }
+    const now = new Date().toISOString();
+    localStorage.setItem(id, JSON.stringify({
+      id, projId, problem, action, occurredAt, resolvedAt, status,
+      createdAt: old && old.createdAt ? old.createdAt : now,
+      updatedAt: now
+    }));
+    editIssueId = null;
+    closeSheet('issueSheet');
+    render();
+    showToast(isEdit ? '문제 기록을 수정했어요' : '문제 기록을 추가했어요');
+  });
+  document.getElementById('iStatus').addEventListener('change', () => {
+    const st = document.getElementById('iStatus').value;
+    const res = document.getElementById('iResolvedAt');
+    if (st === 'done') { if (!res.value) res.value = todayISO(); }
+    else res.value = '';
+  });
+  document.getElementById('iResolvedAt').addEventListener('change', () => {
+    if (document.getElementById('iResolvedAt').value) document.getElementById('iStatus').value = 'done';
+  });
+  document.getElementById('deleteIssueBtn').addEventListener('click', () => {
+    if (!editIssueId) return;
+    const id = editIssueId;
+    const problem = document.getElementById('iProblem').value.trim() || '문제 기록';
+    askAdminPassword('문제 기록 삭제', `「${problem}」 문제 기록을 삭제하려면 관리자 암호를 입력해 주세요.`, () => {
+      localStorage.removeItem(id);
+      editIssueId = null;
+      pendingDel = null;
+      closeSheet('issueSheet');
+      render();
+      showToast('문제 기록을 삭제했어요');
+    });
+  });
+
+  // 관리자 암호 확인 모달 · 보안 설정
+  document.getElementById('adminAuthOk').addEventListener('click', submitAdminPrompt);
+  document.getElementById('adminAuthCancel').addEventListener('click', () => {
+    adminPromptOnOk = null;
+    closeSheet('adminAuthSheet');
+  });
+  document.getElementById('adminAuthInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); submitAdminPrompt(); }
+  });
+  document.getElementById('adminNewPw2').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); document.getElementById('adminSetBtn').click(); }
+  });
+  document.getElementById('adminSetBtn').addEventListener('click', async () => {
+    const pw1 = document.getElementById('adminNewPw').value;
+    const pw2 = document.getElementById('adminNewPw2').value;
+    const err = document.getElementById('adminSetErr');
+    if (pw1.length < 4) { err.textContent = '암호는 4자 이상으로 정해 주세요.'; document.getElementById('adminNewPw').focus(); return; }
+    if (pw1 !== pw2) { err.textContent = '두 번 입력한 암호가 서로 달라요.'; document.getElementById('adminNewPw2').focus(); return; }
+    err.textContent = '';
+    const wasChange = adminChangeMode;
+    await storeAdminPassword(pw1);
+    adminChangeMode = false;
+    renderAdminSection();
+    updateLockBadgeLabels();
+    showToast(wasChange ? '관리자 암호를 변경했어요' : '관리자 삭제 암호를 설정했어요');
+  });
+  document.getElementById('adminSetCancel').addEventListener('click', () => {
+    adminChangeMode = false;
+    renderAdminSection();
+  });
+  document.getElementById('adminChangeBtn').addEventListener('click', () => {
+    askAdminPassword('현재 암호 확인', '암호를 변경하려면 지금 쓰는 관리자 암호를 먼저 입력해 주세요.', () => {
+      adminChangeMode = true;
+      renderAdminSection();
+    });
+  });
+  document.getElementById('adminDisableBtn').addEventListener('click', () => {
+    askAdminPassword('잠금 해제', '삭제 암호 잠금을 해제하려면 현재 암호를 입력해 주세요.', () => {
+      localStorage.removeItem(ADMIN_AUTH_KEY);
+      adminChangeMode = false;
+      renderAdminSection();
+      updateLockBadgeLabels();
+      showToast('관리자 삭제 잠금을 해제했어요');
+    });
+  });
+
   render();
 
-  // 동기화 초기화: localStorage 변경 감지 훅을 설치하고, 설정돼 있으면 자동으로 한 번 맞춘다.
+  // 동기화 초기화: localStorage 변경 감지 훅을 설치하고, 자동 동기화가 ON 이면 타이머를 걸고 한 번 맞춘다.
   installSyncStorageHook();
+  syncAutoToggleUi();
+  startAutoSyncTimer();
   if (isSyncConfigured()) {
     setSyncBadge(getSyncAt() ? 'synced' : 'idle');
-    pullAndSync();
+    if (autoSyncEnabled()) pullAndSync();
+    else updateSyncMeta();
   } else {
     setSyncBadge('idle');
     updateSyncMeta();
