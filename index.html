@@ -228,7 +228,7 @@ button, input, select, textarea {
 /* Segmented tabs */
 .seg {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   background: var(--card);
   border-radius: 999px;
   padding: 4px;
@@ -237,7 +237,7 @@ button, input, select, textarea {
 .seg-btn {
   min-height: 40px;
   border-radius: 999px;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--quiet);
   cursor: pointer;
@@ -556,16 +556,163 @@ button, input, select, textarea {
 .cal-cell.selected { background: var(--key); color: var(--on-key); font-weight: 700; }
 .cal-dots {
   display: flex;
+  align-items: center;
+  justify-content: center;
   gap: 3px;
-  height: 6px;
+  min-height: 8px;
 }
 .cal-dot {
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
   border-radius: 999px;
   background: var(--blue);
+  flex-shrink: 0;
 }
-.cal-cell.selected .cal-dot { background: var(--on-key); }
+.cal-dot.done {
+  background: transparent;
+  border: 1.5px solid var(--blue);
+  box-sizing: border-box;
+}
+.cal-cell.selected .cal-dot:not(.done) { box-shadow: 0 0 0 1px var(--on-key); }
+.cal-cell.selected .cal-dot.done { border-color: var(--on-key); }
+.cal-cell.selected .cal-more { color: var(--on-key); }
+.cal-day-num { display: inline-flex; align-items: center; gap: 2px; }
+.cal-done-mark { font-size: 10px; font-weight: 800; line-height: 1; }
+.cal-cell.all-done .cal-day-num { color: var(--green); }
+.cal-cell.selected.all-done .cal-day-num { color: var(--on-key); }
+.cal-more { font-size: 9px; line-height: 1; color: var(--quiet); }
+
+/* Unified Calendar view (일·월·년 + 프로젝트별 달력) */
+.cal-projects {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 2px 2px 6px;
+  margin: 0 -2px 10px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.cal-projects::-webkit-scrollbar { display: none; }
+.proj-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--quiet);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: transform 100ms ease-out;
+}
+.proj-chip:active { transform: scale(.96); }
+.proj-chip[aria-pressed="true"] {
+  background: var(--key);
+  color: var(--on-key);
+}
+.proj-chip .dot { width: 8px; height: 8px; }
+.proj-chip[aria-pressed="true"] .dot { box-shadow: 0 0 0 1.5px var(--on-key); }
+
+.cal-plan-strip {
+  background: var(--fill);
+  border-radius: var(--radius-part);
+  padding: 10px 12px;
+  margin-bottom: 10px;
+}
+.cal-strip-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.cal-strip-title { font-size: 12px; font-weight: 700; color: var(--quiet); }
+.cal-strip-add {
+  min-height: 30px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.cal-strip-add:active { transform: scale(.95); }
+.cal-strip-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.plan-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  max-width: 100%;
+  padding: 4px 10px;
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.plan-chip:active { transform: scale(.97); }
+.plan-chip.done { opacity: .72; }
+.plan-chip.done .plan-chip-text { text-decoration: line-through; color: var(--quiet); }
+.plan-chip-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.plan-chip .tag { font-size: 10px; padding: 1px 5px; }
+.cal-strip-empty { font-size: 12px; color: var(--faint); }
+
+.cal-period-wrap { margin-bottom: 12px; display: flex; flex-direction: column; gap: 5px; }
+.cal-period-row { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--quiet); }
+.cal-period-name {
+  width: 92px;
+  flex-shrink: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.cal-period-track {
+  flex: 1;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--fill);
+  position: relative;
+  overflow: hidden;
+}
+.cal-period-fill { position: absolute; top: 0; bottom: 0; border-radius: 999px; opacity: .9; }
+
+.cal-day-panel {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--fill);
+}
+.cal-day-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.cal-day-head strong { font-size: 15px; }
+.cal-day-count { font-size: 12px; font-weight: 600; color: var(--quiet); }
+.cal-open-btn {
+  min-height: 34px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.cal-open-btn:active { transform: scale(.96); }
 
 /* Yearly 12-month grid */
 .year-grid {
@@ -945,6 +1092,7 @@ button, input, select, textarea {
 
     <div class="seg" role="tablist" aria-label="보기 전환">
       <button type="button" class="seg-btn" role="tab" data-tab="day" aria-selected="true">일</button>
+      <button type="button" class="seg-btn" role="tab" data-tab="cal" aria-selected="false">달력</button>
       <button type="button" class="seg-btn" role="tab" data-tab="month" aria-selected="false">월</button>
       <button type="button" class="seg-btn" role="tab" data-tab="year" aria-selected="false">년</button>
       <button type="button" class="seg-btn" role="tab" data-tab="proj" aria-selected="false">프로젝트</button>
@@ -983,6 +1131,73 @@ button, input, select, textarea {
         <div class="day-progress-track"><div class="day-progress-fill" id="dayProgressBar"></div></div>
       </div>
       <div class="list" id="dayTaskList"></div>
+    </section>
+
+    <!-- Calendar View: 일·월·년 계획 통합 + 프로젝트별 달력 -->
+    <section id="view-cal" class="card hidden">
+      <div class="period-bar">
+        <div class="period-nav">
+          <button type="button" class="icon-btn" id="prevCalMonth" aria-label="이전 달">
+            <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+          </button>
+          <span class="period-title" id="calMonthLabel">2026년 12월</span>
+          <button type="button" class="icon-btn" id="nextCalMonth" aria-label="다음 달">
+            <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+          </button>
+        </div>
+        <button type="button" class="today-btn" id="calTodayBtn">오늘</button>
+      </div>
+
+      <div class="cal-projects" id="calProjChips" role="group" aria-label="프로젝트별 달력 선택"></div>
+
+      <div class="cal-plan-strip">
+        <div class="cal-strip-head">
+          <span class="cal-strip-title" id="calMonthPlanTitle">월 계획</span>
+          <button type="button" class="cal-strip-add" id="calAddMonthGoal">+ 월 계획</button>
+        </div>
+        <div class="cal-strip-list" id="calMonthPlans"></div>
+      </div>
+      <div class="cal-plan-strip">
+        <div class="cal-strip-head">
+          <span class="cal-strip-title" id="calYearPlanTitle">연 계획</span>
+          <button type="button" class="cal-strip-add" id="calAddYearGoal">+ 연 계획</button>
+        </div>
+        <div class="cal-strip-list" id="calYearPlans"></div>
+      </div>
+
+      <div class="cal-period-wrap hidden" id="calPeriodWrap" aria-label="프로젝트 기간"></div>
+
+      <div class="dow-row">
+        <div class="dow">일</div><div class="dow">월</div><div class="dow">화</div>
+        <div class="dow">수</div><div class="dow">목</div><div class="dow">금</div><div class="dow">토</div>
+      </div>
+      <div class="cal-grid" id="calGridCal"></div>
+
+      <div class="cal-day-panel">
+        <div class="cal-day-head">
+          <strong id="calDayLabel">12월 29일 (화)</strong>
+          <span class="cal-day-count" id="calDayCount">0건</span>
+        </div>
+        <div class="quick-add">
+          <div class="quick-add-row">
+            <input id="calQuickTitle" class="quick-input" type="text" maxlength="80" placeholder="오늘 할 일 입력..." aria-label="할 일 내용" autocomplete="off" enterkeyhint="done">
+            <button type="button" class="quick-submit" id="calQuickAddBtn">추가</button>
+          </div>
+          <div class="quick-opts">
+            <div class="quick-chips" id="calQuickPrio" role="group" aria-label="우선순위">
+              <button type="button" class="chip" data-prio="high" aria-pressed="false">높음</button>
+              <button type="button" class="chip" data-prio="mid" aria-pressed="true">보통</button>
+              <button type="button" class="chip" data-prio="low" aria-pressed="false">낮음</button>
+            </div>
+            <select id="calQuickProj" class="quick-proj" aria-label="연결 프로젝트"></select>
+          </div>
+        </div>
+        <div class="day-progress hidden" id="calDayProgress">
+          <span id="calDayProgressText">0건 중 0건 완료</span>
+          <div class="day-progress-track"><div class="day-progress-fill" id="calDayProgressBar"></div></div>
+        </div>
+        <div class="list" id="calDayList"></div>
+      </div>
     </section>
 
     <!-- Monthly View -->
@@ -1207,6 +1422,8 @@ button, input, select, textarea {
   let selectedColor = '#2563EB';
   let goalScope = 'month';
   let quickPrio = 'mid';
+  let calQuickPrio = 'mid';
+  let calProjFilter = sessionStorage.getItem('vp:calProj') || '';
 
   const uid = pfx => `${pfx}:${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
 
@@ -1240,7 +1457,7 @@ button, input, select, textarea {
     if (includeNone) {
       const o = document.createElement('option');
       o.value = '';
-      o.textContent = '프로젝트 없음 (일반 업무)';
+      o.textContent = '공통 (프로젝트 없음)';
       selectEl.appendChild(o);
     }
     projs.forEach(p => {
@@ -1291,7 +1508,7 @@ button, input, select, textarea {
 
     // Tabs
     document.querySelectorAll('.seg-btn').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === viewTab)));
-    ['day', 'month', 'year', 'proj'].forEach(id => {
+    ['day', 'cal', 'month', 'year', 'proj'].forEach(id => {
       document.getElementById(`view-${id}`).classList.toggle('hidden', id !== viewTab);
     });
 
@@ -1317,9 +1534,55 @@ button, input, select, textarea {
     // Upcoming sidebar
     renderTaskList(document.getElementById('upcomingList'), upcoming.slice(0, 6), projMap, '7일 이내 마감 업무가 없어요.', true);
 
+    // Calendar view (일·월·년 통합 + 프로젝트별 달력)
+    if (calProjFilter && !projs.some(p => p.id === calProjFilter)) {
+      calProjFilter = '';
+      sessionStorage.setItem('vp:calProj', '');
+    }
+    renderCalProjChips(projs);
+    const calTasks = calProjFilter ? tasks.filter(t => t.projId === calProjFilter) : tasks;
+    const calGoals = calProjFilter ? goals.filter(g => g.projId === calProjFilter) : goals;
+    const calProjs = calProjFilter ? projs.filter(p => p.id === calProjFilter) : projs;
+    document.getElementById('calMonthLabel').textContent = `${selD.getFullYear()}년 ${selD.getMonth() + 1}월`;
+    const calMonthGoals = calGoals.filter(g => g.scope === 'month' && g.key === selYM);
+    const calYearGoals = calGoals.filter(g => g.scope === 'year' && g.key === selY);
+    document.getElementById('calMonthPlanTitle').textContent = `월 계획 · ${selD.getMonth() + 1}월 (${calMonthGoals.length})`;
+    document.getElementById('calYearPlanTitle').textContent = `연 계획 · ${selY}년 (${calYearGoals.length})`;
+    renderPlanChips(document.getElementById('calMonthPlans'), calMonthGoals, projMap);
+    renderPlanChips(document.getElementById('calYearPlans'), calYearGoals, projMap);
+    renderCalendar(document.getElementById('calGridCal'), selD, calTasks, tISO, projMap, 'cal');
+    renderCalPeriods(selD, calProjs);
+    const calDayTasks = calTasks.filter(t => t.date === selectedDate);
+    const calDayTotal = calDayTasks.length;
+    const calDayDone = calDayTasks.filter(t => t.done).length;
+    document.getElementById('calDayLabel').textContent = `${selD.getMonth() + 1}월 ${selD.getDate()}일 (${DAYS_KR[selD.getDay()]})`;
+    document.getElementById('calDayCount').textContent = calDayTotal ? `완료 ${calDayDone} / ${calDayTotal}건` : '할 일 없음';
+    const calProgressEl = document.getElementById('calDayProgress');
+    calProgressEl.classList.toggle('hidden', calDayTotal === 0);
+    calProgressEl.classList.toggle('done-all', calDayTotal > 0 && calDayDone === calDayTotal);
+    document.getElementById('calDayProgressText').textContent = calDayTotal ? `완료 ${calDayDone} / ${calDayTotal}건` : '0건 중 0건 완료';
+    document.getElementById('calDayProgressBar').style.width = calDayTotal ? `${Math.round((calDayDone / calDayTotal) * 100)}%` : '0%';
+    const calQuickInput = document.getElementById('calQuickTitle');
+    calQuickInput.placeholder = selectedDate === tISO ? '오늘 할 일 입력...' : `${selD.getMonth() + 1}월 ${selD.getDate()}일 할 일 입력...`;
+    const calQuickProjEl = document.getElementById('calQuickProj');
+    if (calProjFilter) {
+      const fp = projs.find(p => p.id === calProjFilter);
+      calQuickProjEl.innerHTML = '';
+      const fo = document.createElement('option');
+      fo.value = calProjFilter;
+      fo.textContent = fp ? fp.name : '선택한 프로젝트';
+      calQuickProjEl.appendChild(fo);
+      calQuickProjEl.value = calProjFilter;
+    } else {
+      const prevCalProj = calQuickProjEl.value;
+      fillProjSelect(calQuickProjEl, true);
+      calQuickProjEl.value = (prevCalProj && projs.some(p => p.id === prevCalProj)) ? prevCalProj : '';
+    }
+    renderTaskList(document.getElementById('calDayList'), calDayTasks, projMap, dayEmptyMsg, false, true);
+
     // Month view
     document.getElementById('monthLabel').textContent = `${selD.getFullYear()}년 ${selD.getMonth() + 1}월`;
-    renderCalendar(selD, tasks, tISO);
+    renderCalendar(document.getElementById('calGrid'), selD, tasks, tISO, projMap, 'month');
     const mGoals = goals.filter(g => g.scope === 'month' && g.key === selYM);
     document.getElementById('monthGoalCount').textContent = `${mGoals.length}개`;
     renderGoalList(document.getElementById('monthGoalList'), mGoals, projMap);
@@ -1334,6 +1597,78 @@ button, input, select, textarea {
     // Projects view
     document.getElementById('projCount').textContent = `${projs.length}개`;
     renderProjects(projs, tasks);
+  }
+
+  function renderCalProjChips(projs) {
+    const box = document.getElementById('calProjChips');
+    box.innerHTML = '';
+    const addChip = (id, name, color) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'proj-chip';
+      b.setAttribute('aria-pressed', String(calProjFilter === id));
+      b.innerHTML = (color ? `<span class="dot" style="background:${color}"></span>` : '') + `<span>${escapeHtml(name)}</span>`;
+      b.addEventListener('click', () => {
+        calProjFilter = id;
+        sessionStorage.setItem('vp:calProj', calProjFilter);
+        render();
+      });
+      box.appendChild(b);
+    };
+    addChip('', '전체', '');
+    projs.forEach(p => addChip(p.id, p.name, p.color || '#2563EB'));
+  }
+
+  function renderPlanChips(container, items, projMap) {
+    container.innerHTML = '';
+    if (!items.length) {
+      container.innerHTML = '<span class="cal-strip-empty">등록된 계획이 없어요</span>';
+      return;
+    }
+    items.forEach(g => {
+      const p = g.projId ? projMap[g.projId] : null;
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'plan-chip' + (g.done ? ' done' : '');
+      chip.setAttribute('aria-pressed', String(!!g.done));
+      chip.innerHTML = `${p ? `<span class="dot" style="background:${p.color || '#2563EB'}"></span>` : '<span class="tag status-plan">공통</span>'}<span class="plan-chip-text">${escapeHtml(g.title)}</span>${g.done ? '<span aria-hidden="true">✓</span>' : ''}`;
+      chip.addEventListener('click', () => {
+        g.done = !g.done;
+        localStorage.setItem(g.id, JSON.stringify(g));
+        render();
+      });
+      container.appendChild(chip);
+    });
+  }
+
+  function renderCalPeriods(selD, projs) {
+    const wrap = document.getElementById('calPeriodWrap');
+    wrap.innerHTML = '';
+    const y = selD.getFullYear();
+    const m = selD.getMonth();
+    const lastDate = new Date(y, m + 1, 0).getDate();
+    const startISO = `${y}-${pad(m + 1)}-01`;
+    const endISO = `${y}-${pad(m + 1)}-${pad(lastDate)}`;
+    const active = projs.filter(p => {
+      const s = (p.start || '').length === 10 ? p.start : '0000-01-01';
+      const e = (p.end || '').length === 10 ? p.end : '9999-12-31';
+      return s <= endISO && e >= startISO;
+    });
+    wrap.classList.toggle('hidden', active.length === 0);
+    active.forEach(p => {
+      const s = (p.start || '').length === 10 ? p.start : '0000-01-01';
+      const e = (p.end || '').length === 10 ? p.end : '9999-12-31';
+      let from = 1;
+      let to = lastDate;
+      if (s > startISO) from = Math.min(lastDate, Math.max(1, Number(s.slice(8, 10)) || 1));
+      if (e < endISO) to = Math.min(lastDate, Math.max(1, Number(e.slice(8, 10)) || lastDate));
+      if (to < from) { from = 1; to = lastDate; }
+      const color = p.color || '#2563EB';
+      const row = document.createElement('div');
+      row.className = 'cal-period-row';
+      row.innerHTML = `<span class="cal-period-name"><span class="dot" style="background:${color}; display:inline-block; margin-right:4px;"></span>${escapeHtml(p.name)}</span><div class="cal-period-track"><div class="cal-period-fill" style="left:${((from - 1) / lastDate) * 100}%; width:${((to - from + 1) / lastDate) * 100}%; background:${color}"></div></div>`;
+      wrap.appendChild(row);
+    });
   }
 
   function renderTaskList(box, items, projMap, emptyMsg, showDate = false, groupDone = false) {
@@ -1444,8 +1779,7 @@ button, input, select, textarea {
     });
   }
 
-  function renderCalendar(selD, tasks, tISO) {
-    const grid = document.getElementById('calGrid');
+  function renderCalendar(grid, selD, tasks, tISO, projMap, mode) {
     grid.innerHTML = '';
     const y = selD.getFullYear();
     const m = selD.getMonth();
@@ -1465,18 +1799,33 @@ button, input, select, textarea {
     }
     for (let day = 1; day <= lastDate; day++) {
       const iso = `${y}-${pad(m + 1)}-${pad(day)}`;
+      const dayList = byDate[iso] || [];
+      const doneCount = dayList.filter(t => t.done).length;
+      const allDone = dayList.length > 0 && doneCount === dayList.length;
       const cell = document.createElement('button');
       cell.type = 'button';
-      cell.className = 'cal-cell' + (iso === tISO ? ' today' : '') + (iso === selectedDate ? ' selected' : '');
-      const dayList = byDate[iso] || [];
-      const dots = dayList.slice(0, 3).map(() => '<span class="cal-dot"></span>').join('');
-      cell.innerHTML = `<span>${day}</span><div class="cal-dots">${dots}</div>`;
+      cell.className = 'cal-cell' + (iso === tISO ? ' today' : '') + (iso === selectedDate ? ' selected' : '') + (allDone ? ' all-done' : '');
+      cell.setAttribute('aria-label', `${m + 1}월 ${day}일, 할 일 ${dayList.length}건 중 ${doneCount}건 완료`);
+      const dots = dayList.slice(0, 3).map(t => {
+        const p = t.projId && projMap ? projMap[t.projId] : null;
+        const color = (p && p.color) || '#2563EB';
+        return t.done
+          ? `<span class="cal-dot done" style="border-color:${color}"></span>`
+          : `<span class="cal-dot" style="background:${color}"></span>`;
+      }).join('');
+      const more = dayList.length > 3 ? `<span class="cal-more">+${dayList.length - 3}</span>` : '';
+      const mark = allDone ? '<span class="cal-done-mark" aria-hidden="true">✓</span>' : '';
+      cell.innerHTML = `<span class="cal-day-num">${day}${mark}</span><div class="cal-dots">${dots}${more}</div>`;
       cell.addEventListener('click', () => {
         selectedDate = iso;
         sessionStorage.setItem('vp:date', iso);
-        viewTab = 'day';
-        sessionStorage.setItem('vp:tab', 'day');
-        render();
+        if (mode === 'cal') {
+          render();
+        } else {
+          viewTab = 'day';
+          sessionStorage.setItem('vp:tab', 'day');
+          render();
+        }
       });
       grid.appendChild(cell);
     }
@@ -1546,7 +1895,8 @@ button, input, select, textarea {
         <div class="proj-bar-track"><div class="proj-bar-fill" style="width:${pct}%; background:${p.color || '#2563EB'}"></div></div>
         <div class="proj-foot">
           <span>할 일 ${done} / ${linked.length} (${pct}%)</span>
-          <div style="display:flex; gap:4px;">
+          <div style="display:flex; gap:4px; align-items:center;">
+            <button type="button" class="cal-open-btn" aria-label="프로젝트 달력 열기">달력 열기</button>
             <button type="button" class="del-btn edit-p" aria-label="수정">
               <svg class="glyph glyph-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path><path d="m15 5 4 4"></path></svg>
             </button>
@@ -1567,6 +1917,18 @@ button, input, select, textarea {
         selectedColor = p.color || '#2563EB';
         document.querySelectorAll('#pSwatches .swatch').forEach(s => s.setAttribute('aria-pressed', String(s.dataset.color === selectedColor)));
         openSheet('projSheet');
+      });
+      card.querySelector('.cal-open-btn').addEventListener('click', () => {
+        calProjFilter = p.id;
+        sessionStorage.setItem('vp:calProj', calProjFilter);
+        const nowISO = todayISO();
+        const inRange = (!p.start || nowISO >= p.start) && (!p.end || nowISO <= p.end);
+        selectedDate = inRange ? nowISO : ((p.start && p.start.length === 10) ? p.start : nowISO);
+        sessionStorage.setItem('vp:date', selectedDate);
+        viewTab = 'cal';
+        sessionStorage.setItem('vp:tab', 'cal');
+        pendingDel = null;
+        render();
       });
       card.querySelector('.del-p').addEventListener('click', () => {
         if (pendingDel === p.id) {
@@ -1610,6 +1972,48 @@ button, input, select, textarea {
     if (e.key === 'Enter') { e.preventDefault(); quickAddTask(); }
   });
 
+  // Calendar quick add — adds to the tapped date and (when a project calendar is selected) that project
+  function setCalQuickPrio(p) {
+    calQuickPrio = p;
+    document.querySelectorAll('#calQuickPrio .chip').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.prio === calQuickPrio)));
+  }
+  document.querySelectorAll('#calQuickPrio .chip').forEach(c => {
+    c.addEventListener('click', () => setCalQuickPrio(c.dataset.prio));
+  });
+  function calQuickAddTask() {
+    const input = document.getElementById('calQuickTitle');
+    const title = input.value.trim();
+    if (!title) { showToast('할 일 내용을 입력해 주세요'); input.focus(); return; }
+    const id = uid('task');
+    localStorage.setItem(id, JSON.stringify({
+      id, title, date: selectedDate, prio: calQuickPrio,
+      projId: document.getElementById('calQuickProj').value, done: false
+    }));
+    input.value = '';
+    render();
+    input.focus();
+    showToast('할 일을 추가했어요');
+  }
+  document.getElementById('calQuickAddBtn').addEventListener('click', calQuickAddTask);
+  document.getElementById('calQuickTitle').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); calQuickAddTask(); }
+  });
+
+  // Calendar month navigation
+  function shiftCalMonth(delta) {
+    const d = parseISO(selectedDate);
+    selectedDate = toISO(new Date(d.getFullYear(), d.getMonth() + delta, 1));
+    sessionStorage.setItem('vp:date', selectedDate);
+    render();
+  }
+  document.getElementById('prevCalMonth').addEventListener('click', () => shiftCalMonth(-1));
+  document.getElementById('nextCalMonth').addEventListener('click', () => shiftCalMonth(1));
+  document.getElementById('calTodayBtn').addEventListener('click', () => {
+    selectedDate = todayISO();
+    sessionStorage.setItem('vp:date', selectedDate);
+    render();
+  });
+
   // Wire tab switching
   document.querySelectorAll('.seg-btn').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -1633,11 +2037,11 @@ button, input, select, textarea {
     selectedDate = todayISO(); sessionStorage.setItem('vp:date', selectedDate); render();
   });
   document.getElementById('prevMonth').addEventListener('click', () => {
-    const d = parseISO(selectedDate); d.setMonth(d.getMonth() - 1);
+    const d = parseISO(selectedDate); d.setDate(1); d.setMonth(d.getMonth() - 1);
     selectedDate = toISO(d); sessionStorage.setItem('vp:date', selectedDate); render();
   });
   document.getElementById('nextMonth').addEventListener('click', () => {
-    const d = parseISO(selectedDate); d.setMonth(d.getMonth() + 1);
+    const d = parseISO(selectedDate); d.setDate(1); d.setMonth(d.getMonth() + 1);
     selectedDate = toISO(d); sessionStorage.setItem('vp:date', selectedDate); render();
   });
   document.getElementById('prevYear').addEventListener('click', () => {
@@ -1719,20 +2123,21 @@ button, input, select, textarea {
   });
 
   // Goal modals
-  document.getElementById('openGoalMonth').addEventListener('click', () => {
-    goalScope = 'month';
-    document.getElementById('goalSheetTitle').textContent = `${selectedDate.slice(0, 7)} 월 목표 추가`;
+  function openGoalModal(scope, defaultProj) {
+    goalScope = scope;
+    document.getElementById('goalSheetTitle').textContent = scope === 'month'
+      ? `${selectedDate.slice(0, 7)} 월 목표 추가`
+      : `${selectedDate.slice(0, 4)}년 연간 목표 추가`;
     document.getElementById('gTitle').value = '';
-    fillProjSelect(document.getElementById('gProj'), true);
+    const sel = document.getElementById('gProj');
+    fillProjSelect(sel, true);
+    sel.value = (defaultProj && readAll('proj:').some(p => p.id === defaultProj)) ? defaultProj : '';
     openSheet('goalSheet');
-  });
-  document.getElementById('openGoalYear').addEventListener('click', () => {
-    goalScope = 'year';
-    document.getElementById('goalSheetTitle').textContent = `${selectedDate.slice(0, 4)}년 연간 목표 추가`;
-    document.getElementById('gTitle').value = '';
-    fillProjSelect(document.getElementById('gProj'), true);
-    openSheet('goalSheet');
-  });
+  }
+  document.getElementById('openGoalMonth').addEventListener('click', () => openGoalModal('month', ''));
+  document.getElementById('openGoalYear').addEventListener('click', () => openGoalModal('year', ''));
+  document.getElementById('calAddMonthGoal').addEventListener('click', () => openGoalModal('month', calProjFilter));
+  document.getElementById('calAddYearGoal').addEventListener('click', () => openGoalModal('year', calProjFilter));
   document.getElementById('saveGoalBtn').addEventListener('click', () => {
     const title = document.getElementById('gTitle').value.trim();
     if (!title) { showToast('목표 내용을 입력해 주세요'); return; }
