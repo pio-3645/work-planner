@@ -1021,6 +1021,36 @@ button, input, select, textarea {
 }
 .buyer-footer p { margin: 2px 0; }
 .buyer-footer strong { color: var(--text); font-weight: 700; }
+
+/* ---- ☁️ Cloud sync (폰 ↔ PC · Cloudflare Workers + KV) ---- */
+.topbar { flex-wrap: wrap; }
+.top-actions { flex: 1 1 auto; flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
+.sync-pill {
+  min-height: 36px;
+  background: var(--card);
+  color: var(--quiet);
+  border: 1px solid var(--fill);
+  font-size: 12px;
+  padding: 0 10px;
+}
+.sync-pill[data-state="synced"] { color: var(--green); }
+.sync-pill[data-state="offline"] { color: var(--amber); }
+.sync-pill[data-state="error"] { color: var(--red); }
+.sync-pill[data-state="syncing"] { color: var(--blue); }
+.sync-intro { margin: 0 0 14px; font-size: 12.5px; line-height: 1.55; color: var(--quiet); }
+.sync-token-row { display: flex; gap: 6px; align-items: stretch; }
+.sync-token-row .input { flex: 1; min-width: 0; }
+.sync-eye { min-width: 58px; min-height: 44px; padding: 0 10px; border-radius: var(--radius-part); background: var(--fill); font-size: 12px; font-weight: 600; color: var(--quiet); cursor: pointer; flex-shrink: 0; }
+.sync-status { border-radius: var(--radius-part); background: var(--fill); padding: 10px 12px; font-size: 12.5px; font-weight: 600; line-height: 1.5; margin-bottom: 6px; }
+.sync-status[data-tone="ok"] { background: var(--green-soft); color: var(--green); }
+.sync-status[data-tone="err"] { background: var(--red-soft); color: var(--red); }
+.sync-status[data-tone="warn"] { background: var(--amber-soft); color: var(--amber); }
+.sync-meta { font-size: 11.5px; color: var(--faint); margin-bottom: 12px; min-height: 16px; word-break: break-all; }
+.sync-btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+.sync-btn-row .btn-primary, .sync-btn-row .btn-quiet { min-height: 44px; font-size: 14px; }
+.sync-now-btn { margin-bottom: 8px; }
+.sync-clear-btn { color: var(--quiet); }
+.sync-hint { margin: 12px 0 0; font-size: 11.5px; line-height: 1.5; color: var(--faint); }
 </style>
 <!-- PWA -->
 <link rel="manifest" href="manifest.json">
@@ -1036,6 +1066,7 @@ button, input, select, textarea {
   <header class="topbar">
     <h1 class="app-title">업무 계획표</h1>
     <div class="top-actions">
+      <button type="button" class="pill-btn sync-pill" id="syncStatusBtn" data-state="idle" aria-label="기기 간 자동 동기화" title="기기 간 자동 동기화">☁️ 동기화</button>
       <button type="button" class="pill-btn soft" id="openProjModal">
         <svg class="glyph glyph-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="7" rx="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
         + 프로젝트
@@ -1394,6 +1425,39 @@ button, input, select, textarea {
       <select id="gProj" class="select"></select>
     </div>
     <button type="button" class="btn-primary" id="saveGoalBtn">추가하기</button>
+  </div>
+</div>
+
+<!-- Cloud Sync Modal -->
+<div class="sheet-backdrop" id="syncSheet" role="dialog" aria-modal="true">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2>기기 간 자동 동기화 (폰 ↔ PC)</h2>
+      <button type="button" class="icon-btn" data-close="syncSheet" aria-label="닫기">
+        <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+      </button>
+    </div>
+    <p class="sync-intro">내 Cloudflare Worker(KV)에 계획을 보관해 폰과 PC가 자동으로 같은 내용을 봅니다. Worker 주소와 토큰은 <strong>이 기기(브라우저 localStorage)에만</strong> 저장되고 GitHub 저장소에는 올라가지 않아요.</p>
+    <div class="field">
+      <label for="syncUrlInput">Worker 주소</label>
+      <input id="syncUrlInput" class="input" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://work-planner-sync.내이름.workers.dev">
+    </div>
+    <div class="field">
+      <label for="syncTokenInput">동기화 토큰 (PIN)</label>
+      <div class="sync-token-row">
+        <input id="syncTokenInput" class="input" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="200" placeholder="Cloudflare SYNC_TOKEN Secret 값 (6자 이상)">
+        <button type="button" class="sync-eye" id="syncTokenToggle" aria-label="토큰 보기" aria-pressed="false">보기</button>
+      </div>
+    </div>
+    <div class="sync-status" id="syncStatusMsg" role="status" aria-live="polite">아직 설정되지 않았어요. Worker 주소와 토큰을 입력하고 저장해 주세요.</div>
+    <div class="sync-meta" id="syncMeta"></div>
+    <div class="sync-btn-row">
+      <button type="button" class="btn-primary" id="syncSaveBtn">저장</button>
+      <button type="button" class="btn-quiet" id="syncTestBtn">연결 테스트</button>
+    </div>
+    <button type="button" class="btn-primary sync-now-btn" id="syncNowBtn">지금 동기화</button>
+    <button type="button" class="btn-quiet sync-clear-btn" id="syncClearBtn">설정 지우기 (계획 데이터는 유지)</button>
+    <p class="sync-hint">주소와 토큰을 모르겠다면 안내서 <strong>planner-sync-worker-guide.md</strong>의 3분 설치 순서를 따라 해 주세요. 설정을 지워도 이 기기에 입력한 계획은 그대로 남아 있어요.</p>
   </div>
 </div>
 
@@ -2315,7 +2379,529 @@ button, input, select, textarea {
     e.target.value = '';
   });
 
+  // ---------- ☁️ 기기 간 자동 동기화 (Cloudflare Worker + KV, 무료) ----------
+  // 데이터(proj:/task:/goal: 키)만 주고받습니다. 동기화 설정(setting:plannerSync*)은
+  // payload 에 포함되지 않고 이 브라우저의 localStorage 에만 저장됩니다.
+  const SYNC_KEYS = {
+    url: 'setting:plannerSyncUrl',
+    token: 'setting:plannerSyncToken',
+    version: 'setting:plannerSyncVersion',
+    at: 'setting:plannerSyncAt',
+    pending: 'setting:plannerSyncPending'
+  };
+  const SYNC_DEBOUNCE_MS = 1200;
+  const SYNC_MIN_TOKEN = 6;
+  const SYNC_MAX_ATTEMPTS = 3;
+
+  let syncBusy = false;
+  let syncAgain = false;
+  let syncDebounceTimer = null;
+  let syncState = 'idle';
+  let syncPendingSeq = 0;
+  let syncStatus = { text: '', tone: '' };
+  let syncRawSet = null;
+  let syncRawRemove = null;
+  let syncHookInstalled = false;
+
+  function normalizeSyncUrl(raw) {
+    let s = String(raw || '').trim();
+    if (!s) return '';
+    s = s.replace(/\/+$/, '');
+    if (/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(s)) return s;
+    if (/^https:\/\/[A-Za-z0-9.-]+(:\d+)?$/i.test(s)) return s;
+    return '';
+  }
+  function getSyncUrl() { return String(localStorage.getItem(SYNC_KEYS.url) || '').trim(); }
+  function getSyncToken() { return String(localStorage.getItem(SYNC_KEYS.token) || '').trim(); }
+  function getSyncVersion() {
+    const n = parseInt(localStorage.getItem(SYNC_KEYS.version) || '0', 10);
+    return (Number.isFinite(n) && n >= 0) ? n : 0;
+  }
+  function getSyncAt() { return String(localStorage.getItem(SYNC_KEYS.at) || ''); }
+  function isSyncConfigured() {
+    return !!(normalizeSyncUrl(getSyncUrl()) && getSyncToken().length >= SYNC_MIN_TOKEN);
+  }
+
+  function readSyncPending() {
+    try {
+      const raw = localStorage.getItem(SYNC_KEYS.pending);
+      const obj = raw ? JSON.parse(raw) : null;
+      if (obj && typeof obj === 'object') {
+        return {
+          changed: (obj.changed && typeof obj.changed === 'object') ? obj.changed : {},
+          deleted: (obj.deleted && typeof obj.deleted === 'object') ? obj.deleted : {}
+        };
+      }
+    } catch (_) {}
+    return { changed: {}, deleted: {} };
+  }
+  function hasSyncPending(p) {
+    const x = p || readSyncPending();
+    return Object.keys(x.changed).length > 0 || Object.keys(x.deleted).length > 0;
+  }
+  function writeSyncPending(p) {
+    if (!hasSyncPending(p)) { syncRawRemove(SYNC_KEYS.pending); return; }
+    syncRawSet(SYNC_KEYS.pending, JSON.stringify(p));
+  }
+  function clearSyncPending() { syncRawRemove(SYNC_KEYS.pending); }
+
+  function formatSyncHM(value) {
+    const d = value ? new Date(value) : new Date();
+    if (isNaN(d.getTime())) return '';
+    return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  function setSyncBadge(state, detail) {
+    syncState = state;
+    const btn = document.getElementById('syncStatusBtn');
+    if (!btn) return;
+    btn.dataset.state = state;
+    let label = '☁️ 동기화';
+    if (state === 'synced') label = (`☁️ 동기화됨 ${formatSyncHM(getSyncAt())}`).trim();
+    else if (state === 'syncing') label = '☁️ 동기화 중…';
+    else if (state === 'offline') label = '☁️ 오프라인 (저장됨)';
+    else if (state === 'error') label = '☁️ 오류';
+    btn.textContent = label;
+    btn.setAttribute('title', detail || '기기 간 자동 동기화');
+  }
+
+  function updateSyncMeta() {
+    const el = document.getElementById('syncMeta');
+    if (!el) return;
+    if (!isSyncConfigured()) { el.textContent = '아직 설정되지 않음 — 계획은 이 브라우저에만 저장돼요.'; return; }
+    const at = getSyncAt();
+    el.textContent = '마지막 동기화: ' + (at ? `${formatSyncHM(at)} (${at.slice(0, 10)}) · 버전 ${getSyncVersion()}` : '없음') + ' · 토큰은 이 기기에만 저장됨';
+  }
+
+  function setSyncStatus(text, tone) {
+    syncStatus = { text: text, tone: tone || '' };
+    const el = document.getElementById('syncStatusMsg');
+    if (el) {
+      el.textContent = text;
+      if (tone) el.dataset.tone = tone; else el.removeAttribute('data-tone');
+    }
+    updateSyncMeta();
+  }
+
+  function syncErrorText(res) {
+    const d = res.data || {};
+    if (res.status === 401) return '❌ 토큰이 올바르지 않아요 (401). Worker의 SYNC_TOKEN Secret 값과 똑같이 입력했는지 확인해 주세요.';
+    if (res.status === 403) return '❌ 이 주소에서는 접근할 수 없어요 (403 · CORS). 앱을 https://pio-3645.github.io/work-planner-2027/ 에서 열었는지 확인해 주세요.';
+    if (res.status === 503) {
+      if (d.error === 'kv_not_bound') return '❌ Worker KV 바인딩이 빠져 있어요 (PLANNER_KV). Cloudflare Settings → Bindings 에서 추가해 주세요.';
+      if (d.error === 'server_token_missing') return '❌ Worker에 SYNC_TOKEN Secret이 없어요. Settings → Variables and Secrets 에서 추가해 주세요.';
+      if (d.error === 'server_token_too_short') return '❌ SYNC_TOKEN이 6자 미만이에요. 6자 이상으로 다시 설정해 주세요.';
+      if (d.error === 'kv_error') return '❌ 저장소(KV) 작업에 실패했어요 (503). 무료 한도(쓰기 1,000회/일)를 확인해 주세요.';
+      return '❌ 동기화 서버에 문제가 있어요 (503)' + (d.message ? ' — ' + d.message : '');
+    }
+    if (res.status === 404) return '❌ Worker 주소가 맞지 않아요 (404). 주소를 다시 확인해 주세요.';
+    if (res.status === 413) return '❌ 보낼 내용이 너무 커요 (최대 512 KB · 413).';
+    if (res.status === 400) return '❌ 요청 형식이 올바르지 않아요 (400)' + (d.message ? ' — ' + d.message : '');
+    return '❌ 동기화에 실패했어요 (HTTP ' + res.status + ')' + (d.message ? ' — ' + d.message : '');
+  }
+
+  async function syncRequest(method, path, body, override) {
+    const base = override ? override.url : normalizeSyncUrl(getSyncUrl());
+    const token = override ? override.token : getSyncToken();
+    const headers = {};
+    if (token && path !== '/health') headers['Authorization'] = 'Bearer ' + token;
+    const init = { method: method, headers: headers, cache: 'no-store' };
+    if (body !== undefined) {
+      headers['Content-Type'] = 'application/json';
+      init.body = JSON.stringify(body);
+    }
+    const res = await fetch(base + path, init);
+    let data = null;
+    try { data = await res.json(); } catch (_) { data = null; }
+    return { status: res.status, ok: !!res.ok, data: data || {} };
+  }
+
+  function markSyncOffline() {
+    setSyncBadge('offline', '오프라인 — 이 기기에 저장됨. 연결되면 다시 보내요.');
+    setSyncStatus('⚠️ 오프라인 (이 기기에 저장됨) — 인터넷이 연결되면 자동으로 다시 보내요.', 'warn');
+  }
+
+  function handleSyncFailure(res) {
+    const text = syncErrorText(res);
+    setSyncBadge('error', text);
+    setSyncStatus(text, 'err');
+  }
+
+  function localDataCount(d) {
+    return ((d && d.projects) ? d.projects.length : 0) + ((d && d.tasks) ? d.tasks.length : 0) + ((d && d.goals) ? d.goals.length : 0);
+  }
+
+  /** 원격 data를 localStorage에 그대로 반영 (proj:/task:/goal: 키만 교체, 동기화 설정은 건드리지 않음). */
+  function applyRemoteData(data) {
+    const keys = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && /^(proj|task|goal):/.test(k)) keys.push(k);
+    }
+    keys.forEach(k => syncRawRemove(k));
+    const buckets = [['projects', /^proj:/], ['tasks', /^task:/], ['goals', /^goal:/]];
+    buckets.forEach(pair => {
+      const list = (data && Array.isArray(data[pair[0]])) ? data[pair[0]] : [];
+      list.forEach(o => {
+        if (o && typeof o === 'object' && typeof o.id === 'string' && pair[1].test(o.id)) {
+          try { syncRawSet(o.id, JSON.stringify(o)); } catch (_) {}
+        }
+      });
+    });
+    pendingDel = null;
+  }
+
+  /**
+   * 409 충돌 병합: 원격 스냅샷 + 이 기기의 보내지 않은 변경(pending).
+   *  · pending.deleted  → 원격에 있어도 지운다 (삭제한 항목이 되살아나지 않게)
+   *  · pending.changed  → 같은 id 면 이 기기의 최근 수정이 이긴다
+   *  · 원격에 없는 이 기기 항목 → 그대로 유지 (새로 추가한 항목을 잃지 않게)
+   *  · 그 외 같은 id → 원격 우선
+   */
+  function mergeSyncData(remoteData, localData, pending) {
+    const out = { projects: [], tasks: [], goals: [] };
+    const buckets = [['projects', /^proj:/], ['tasks', /^task:/], ['goals', /^goal:/]];
+    const deleted = pending.deleted || {};
+    const changed = pending.changed || {};
+    buckets.forEach(pair => {
+      const map = new Map();
+      const rlist = (remoteData && Array.isArray(remoteData[pair[0]])) ? remoteData[pair[0]] : [];
+      rlist.forEach(o => { if (o && typeof o.id === 'string' && pair[1].test(o.id)) map.set(o.id, o); });
+      Object.keys(deleted).forEach(id => { if (map.has(id)) map.delete(id); });
+      const llist = (localData && Array.isArray(localData[pair[0]])) ? localData[pair[0]] : [];
+      llist.forEach(o => {
+        if (!o || typeof o.id !== 'string' || !pair[1].test(o.id)) return;
+        if (deleted[o.id]) return;
+        if (changed[o.id] || !map.has(o.id)) map.set(o.id, o);
+      });
+      out[pair[0]] = Array.from(map.values());
+    });
+    out.projects.sort((a, b) => String(a.start || '').localeCompare(String(b.start || '')));
+    out.tasks.sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+    out.goals.sort((a, b) => String(a.key || '').localeCompare(String(b.key || '')));
+    return out;
+  }
+
+  function scheduleSyncPush() {
+    if (syncDebounceTimer) clearTimeout(syncDebounceTimer);
+    syncDebounceTimer = setTimeout(function () {
+      syncDebounceTimer = null;
+      pushLocalChanges();
+    }, SYNC_DEBOUNCE_MS);
+  }
+
+  /** PUT /sync 를 보내고, 409 면 최신 원격과 합쳐 다시 보낸다 (최대 3회). */
+  async function runSyncPush(baseVersion, localData) {
+    let base = baseVersion;
+    let local = localData || collectBackupData();
+    for (let attempt = 0; attempt < SYNC_MAX_ATTEMPTS; attempt++) {
+      const seqBefore = syncPendingSeq;
+      let res;
+      try {
+        res = await syncRequest('PUT', '/sync', { baseVersion: base, data: local });
+      } catch (_) {
+        if (isSyncConfigured()) markSyncOffline();
+        return false;
+      }
+      if (!isSyncConfigured()) return false;
+      if (res.status === 200 && res.data && res.data.ok) {
+        syncRawSet(SYNC_KEYS.version, String(res.data.version));
+        syncRawSet(SYNC_KEYS.at, String(res.data.updatedAt || new Date().toISOString()));
+        if (syncPendingSeq === seqBefore) clearSyncPending();
+        else scheduleSyncPush();
+        setSyncBadge('synced');
+        setSyncStatus(`✅ 동기화됐어요 (버전 ${res.data.version} · ${formatSyncHM(res.data.updatedAt)})`, 'ok');
+        return true;
+      }
+      if (res.status === 409) {
+        const remote = res.data || {};
+        const remoteData = remote.empty ? { projects: [], tasks: [], goals: [] } : (remote.data || { projects: [], tasks: [], goals: [] });
+        const merged = mergeSyncData(remoteData, collectBackupData(), readSyncPending());
+        applyRemoteData(merged);
+        render();
+        base = (typeof remote.version === 'number' && remote.version >= 0) ? remote.version : 0;
+        local = merged;
+        setSyncStatus('⚠️ 다른 기기의 변경과 합쳤어요. 다시 저장하는 중…', 'warn');
+        continue;
+      }
+      handleSyncFailure(res);
+      return false;
+    }
+    setSyncBadge('error');
+    setSyncStatus('❌ 다른 기기와 계속 부딪혀 저장하지 못했어요. 잠시 뒤 「지금 동기화」를 눌러 주세요.', 'err');
+    return false;
+  }
+
+  /** 데이터 변경 후 1.2초 디바운스로 보내기 */
+  async function pushLocalChanges() {
+    if (!isSyncConfigured()) return;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) { markSyncOffline(); return; }
+    if (syncBusy) { syncAgain = true; return; }
+    syncBusy = true;
+    setSyncBadge('syncing');
+    try {
+      await runSyncPush(getSyncVersion());
+    } finally {
+      syncBusy = false;
+      if (syncAgain) { syncAgain = false; scheduleSyncPush(); }
+    }
+  }
+
+  /** 앱 로드 · 탭 복귀 · online · 「지금 동기화」: 원격을 당겨와 이 기기와 맞춘다. */
+  async function pullAndSync() {
+    if (!isSyncConfigured()) { setSyncBadge('idle'); return; }
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) { markSyncOffline(); return; }
+    if (syncBusy) { syncAgain = true; return; }
+    syncBusy = true;
+    setSyncBadge('syncing');
+    try {
+      let res;
+      try {
+        res = await syncRequest('GET', '/sync');
+      } catch (_) {
+        if (isSyncConfigured()) markSyncOffline();
+        return;
+      }
+      if (!isSyncConfigured()) return;
+      if (!(res.status === 200 && res.data && res.data.ok)) {
+        handleSyncFailure(res);
+        return;
+      }
+      const remote = res.data;
+      const local = collectBackupData();
+      const pending = readSyncPending();
+      const remoteVersion = (typeof remote.version === 'number' && remote.version >= 0) ? remote.version : 0;
+      const localVersion = getSyncVersion();
+      const dirty = hasSyncPending(pending);
+      const neverSyncedHere = (localVersion === 0 && localDataCount(local) > 0);
+
+      if (remote.empty) {
+        if (localDataCount(local) === 0 && !dirty) {
+          syncRawSet(SYNC_KEYS.version, '0');
+          syncRawSet(SYNC_KEYS.at, new Date().toISOString());
+          setSyncBadge('synced');
+          setSyncStatus('✅ 연결됐어요. 아직 저장된 계획이 없어요 (버전 0).', 'ok');
+          return;
+        }
+        setSyncStatus('☁️ 클라우드가 비어 있어 이 기기의 계획을 올리는 중…', '');
+        await runSyncPush(0, local);
+        return;
+      }
+
+      if (dirty || neverSyncedHere) {
+        const merged = mergeSyncData(remote.data, local, pending);
+        applyRemoteData(merged);
+        render();
+        setSyncStatus('⚠️ 이 기기의 변경과 클라우드 내용을 합치는 중…', 'warn');
+        await runSyncPush(remoteVersion, merged);
+        return;
+      }
+
+      if (remoteVersion > localVersion) {
+        applyRemoteData(remote.data);
+        syncRawSet(SYNC_KEYS.version, String(remoteVersion));
+        syncRawSet(SYNC_KEYS.at, String(remote.updatedAt || new Date().toISOString()));
+        render();
+        setSyncBadge('synced');
+        setSyncStatus(`✅ 다른 기기의 최신 내용을 받았어요 (버전 ${remoteVersion} · ${formatSyncHM(remote.updatedAt)})`, 'ok');
+        return;
+      }
+
+      if (remoteVersion < localVersion) {
+        await runSyncPush(remoteVersion, local);
+        return;
+      }
+
+      // 같은 버전 · 보낼 변경 없음 → 이미 최신
+      syncRawSet(SYNC_KEYS.at, new Date().toISOString());
+      setSyncBadge('synced');
+      setSyncStatus(`✅ 동기화됨 (버전 ${remoteVersion} · ${formatSyncHM(getSyncAt())})`, 'ok');
+    } finally {
+      syncBusy = false;
+      if (syncAgain) { syncAgain = false; scheduleSyncPush(); }
+    }
+  }
+
+  function openSyncModal() {
+    document.getElementById('syncUrlInput').value = getSyncUrl();
+    const tokenInput = document.getElementById('syncTokenInput');
+    tokenInput.value = getSyncToken();
+    tokenInput.type = 'password';
+    const tg = document.getElementById('syncTokenToggle');
+    tg.textContent = '보기';
+    tg.setAttribute('aria-pressed', 'false');
+    tg.setAttribute('aria-label', '토큰 보기');
+    if (syncStatus.text) {
+      setSyncStatus(syncStatus.text, syncStatus.tone);
+    } else if (isSyncConfigured()) {
+      setSyncStatus('✅ 설정됨 — 「연결 테스트」로 확인하거나 「지금 동기화」를 눌러 주세요.', '');
+    } else {
+      setSyncStatus('아직 설정되지 않았어요. Worker 주소와 토큰을 입력하고 저장해 주세요.', '');
+    }
+    openSheet('syncSheet');
+  }
+
+  function installSyncStorageHook() {
+    if (syncHookInstalled || typeof Storage === 'undefined' || !Storage.prototype) return;
+    const origSet = Storage.prototype.setItem;
+    const origRemove = Storage.prototype.removeItem;
+    syncRawSet = function (k, v) { origSet.call(localStorage, k, v); };
+    syncRawRemove = function (k) { origRemove.call(localStorage, k); };
+    Storage.prototype.setItem = function (k, v) {
+      origSet.call(this, k, v);
+      if (this === localStorage) noteLocalDataChange(String(k), 'set');
+    };
+    Storage.prototype.removeItem = function (k) {
+      origRemove.call(this, k);
+      if (this === localStorage) noteLocalDataChange(String(k), 'remove');
+    };
+    syncHookInstalled = true;
+  }
+
+  /** proj:/task:/goal: 가 바뀌면 어떤 항목이 바뀌었는지(pending) 기록하고, 설정돼 있으면 1.2초 뒤 보낸다. */
+  function noteLocalDataChange(key, kind) {
+    if (!/^(proj|task|goal):/.test(key)) return;
+    syncPendingSeq++;
+    const p = readSyncPending();
+    if (kind === 'remove') {
+      delete p.changed[key];
+      p.deleted[key] = true;
+    } else {
+      p.changed[key] = true;
+      delete p.deleted[key];
+    }
+    writeSyncPending(p);
+    if (isSyncConfigured()) scheduleSyncPush();
+  }
+
+  document.getElementById('syncStatusBtn').addEventListener('click', openSyncModal);
+
+  document.getElementById('syncTokenToggle').addEventListener('click', () => {
+    const inp = document.getElementById('syncTokenInput');
+    const btn = document.getElementById('syncTokenToggle');
+    const show = inp.type === 'password';
+    inp.type = show ? 'text' : 'password';
+    btn.textContent = show ? '숨기기' : '보기';
+    btn.setAttribute('aria-pressed', String(show));
+    btn.setAttribute('aria-label', show ? '토큰 숨기기' : '토큰 보기');
+  });
+
+  document.getElementById('syncSaveBtn').addEventListener('click', () => {
+    const url = normalizeSyncUrl(document.getElementById('syncUrlInput').value);
+    const token = String(document.getElementById('syncTokenInput').value || '').trim();
+    if (!url) {
+      setSyncStatus('❌ Worker 주소가 올바르지 않아요. https://내이름.workers.dev 형식(경로·끝 슬래시 없이)으로 입력해 주세요.', 'err');
+      return;
+    }
+    if (token.length < SYNC_MIN_TOKEN) {
+      setSyncStatus(`❌ 토큰은 ${SYNC_MIN_TOKEN}자 이상이어야 해요. Cloudflare의 SYNC_TOKEN Secret 값과 똑같이 입력해 주세요.`, 'err');
+      return;
+    }
+    const prevUrl = normalizeSyncUrl(getSyncUrl());
+    syncRawSet(SYNC_KEYS.url, url);
+    syncRawSet(SYNC_KEYS.token, token);
+    if (prevUrl && prevUrl !== url) {
+      // 다른 Worker 로 바꾸면 그 Worker 기준으로 버전을 새로 받아온다
+      syncRawRemove(SYNC_KEYS.version);
+      syncRawRemove(SYNC_KEYS.at);
+    }
+    document.getElementById('syncUrlInput').value = url;
+    setSyncBadge('idle', '설정 저장됨 — 동기화 시작');
+    setSyncStatus('⏳ 저장했어요. 클라우드와 맞추는 중…', '');
+    pullAndSync();
+  });
+
+  document.getElementById('syncTestBtn').addEventListener('click', async () => {
+    const url = normalizeSyncUrl(document.getElementById('syncUrlInput').value);
+    const token = String(document.getElementById('syncTokenInput').value || '').trim();
+    if (!url) { setSyncStatus('❌ Worker 주소를 먼저 올바르게 입력해 주세요 (https://...workers.dev).', 'err'); return; }
+    if (token.length < SYNC_MIN_TOKEN) { setSyncStatus(`❌ 토큰을 ${SYNC_MIN_TOKEN}자 이상 입력해 주세요.`, 'err'); return; }
+    setSyncStatus('⏳ 연결을 확인하는 중…', '');
+    const ov = { url: url, token: token };
+    let healthRes;
+    try {
+      healthRes = await syncRequest('GET', '/health', undefined, ov);
+    } catch (_) {
+      setSyncStatus('❌ Worker에 연결하지 못했어요. 주소와 인터넷 연결을 확인해 주세요.', 'err');
+      return;
+    }
+    const h = healthRes.data || {};
+    if (healthRes.status !== 200 || !h.ok || h.service !== 'work-planner-sync') {
+      setSyncStatus(healthRes.status === 200
+        ? '❌ 이 주소는 업무 계획표 동기화 Worker가 아니에요 (/health 응답이 달라요).'
+        : syncErrorText(healthRes), 'err');
+      return;
+    }
+    if (!h.kvBound) { setSyncStatus('❌ Worker KV 바인딩이 빠져 있어요 (PLANNER_KV). Cloudflare Settings → Bindings 에서 추가해 주세요.', 'err'); return; }
+    if (!h.tokenSet) { setSyncStatus('❌ Worker에 SYNC_TOKEN Secret이 없어요. Settings → Variables and Secrets 에서 추가해 주세요.', 'err'); return; }
+    if (h.tokenLengthOk === false) { setSyncStatus('❌ SYNC_TOKEN이 6자 미만이에요. 6자 이상으로 다시 설정해 주세요.', 'err'); return; }
+    let authRes;
+    try {
+      authRes = await syncRequest('GET', '/sync', undefined, ov);
+    } catch (_) {
+      setSyncStatus('❌ Worker에 연결하지 못했어요. 주소와 인터넷 연결을 확인해 주세요.', 'err');
+      return;
+    }
+    if (authRes.status === 401) {
+      setSyncStatus('❌ 토큰이 올바르지 않아요 (401). SYNC_TOKEN Secret 값과 똑같이 입력했는지 확인해 주세요.', 'err');
+      return;
+    }
+    if (!(authRes.status === 200 && authRes.data && authRes.data.ok)) {
+      setSyncStatus(syncErrorText(authRes), 'err');
+      return;
+    }
+    const st = authRes.data;
+    const cloudInfo = st.empty ? '클라우드가 아직 비어 있어요' : `클라우드 버전 ${st.version}`;
+    setSyncStatus(`✅ 연결됨 (KV·토큰 확인 완료) · ${cloudInfo}`, 'ok');
+  });
+
+  document.getElementById('syncNowBtn').addEventListener('click', async () => {
+    if (!isSyncConfigured()) {
+      setSyncStatus('⚠️ 먼저 Worker 주소와 토큰을 입력하고 「저장」을 눌러 주세요.', 'warn');
+      return;
+    }
+    setSyncStatus('⏳ 동기화하는 중…', '');
+    await pullAndSync();
+    if (syncState === 'synced') showToast('동기화됐어요');
+    else if (syncState === 'offline') showToast('오프라인 — 이 기기에 저장했어요');
+  });
+
+  document.getElementById('syncClearBtn').addEventListener('click', () => {
+    if (syncDebounceTimer) { clearTimeout(syncDebounceTimer); syncDebounceTimer = null; }
+    syncAgain = false;
+    syncRawRemove(SYNC_KEYS.url);
+    syncRawRemove(SYNC_KEYS.token);
+    syncRawRemove(SYNC_KEYS.version);
+    syncRawRemove(SYNC_KEYS.at);
+    document.getElementById('syncUrlInput').value = '';
+    document.getElementById('syncTokenInput').value = '';
+    setSyncBadge('idle', '동기화 설정 없음 — 이 브라우저에만 저장');
+    setSyncStatus('🧹 동기화 설정을 지웠어요. 이 기기의 계획 데이터는 그대로 남아 있어요.', 'ok');
+    showToast('동기화 설정을 지웠어요 (계획 데이터는 유지)');
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && isSyncConfigured() && syncState !== 'syncing') pullAndSync();
+  });
+  window.addEventListener('online', () => { if (isSyncConfigured()) pullAndSync(); });
+  window.addEventListener('offline', () => {
+    if (isSyncConfigured()) {
+      setSyncBadge('offline');
+      setSyncStatus('⚠️ 오프라인 (이 기기에 저장됨) — 인터넷이 연결되면 자동으로 다시 보내요.', 'warn');
+    }
+  });
+
   render();
+
+  // 동기화 초기화: localStorage 변경 감지 훅을 설치하고, 설정돼 있으면 자동으로 한 번 맞춘다.
+  installSyncStorageHook();
+  if (isSyncConfigured()) {
+    setSyncBadge(getSyncAt() ? 'synced' : 'idle');
+    pullAndSync();
+  } else {
+    setSyncBadge('idle');
+    updateSyncMeta();
+  }
 })();
 </script>
 <!-- PWA service worker (https / localhost only — silent on file://) -->

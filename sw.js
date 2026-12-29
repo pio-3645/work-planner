@@ -1,5 +1,5 @@
 /* 업무 계획표 — Service Worker (cache-first, offline ready) */
-const CACHE_NAME = 'work-planner-pwa-v4';
+const CACHE_NAME = 'work-planner-pwa-v5';
 const PRECACHE_URLS = [
   './',
   './index.html',
