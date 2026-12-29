@@ -582,6 +582,71 @@ button, input, select, textarea {
 .cal-cell.selected.all-done .cal-day-num { color: var(--on-key); }
 .cal-more { font-size: 9px; line-height: 1; color: var(--quiet); }
 
+/* Project period bars drawn inside calendar date cells (달력 탭) */
+.cal-grid.lanes-1 .cal-cell { min-height: 49px; }
+.cal-grid.lanes-2 .cal-cell { min-height: 58px; }
+.cal-grid.lanes-3 .cal-cell { min-height: 67px; }
+.cal-grid.has-proj .cal-cell {
+  justify-content: flex-start;
+  padding: 6px 0 5px;
+  gap: 3px;
+}
+.cal-bars {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 2px;
+  pointer-events: none;
+}
+.cal-bar {
+  position: relative;
+  display: block;
+  height: 7px;
+  margin-left: -2px;
+  margin-right: -2px;
+  background: var(--pc, var(--blue));
+  flex-shrink: 0;
+}
+.cal-bar.empty { background: transparent; }
+.cal-bar.seg-start {
+  margin-left: 4px;
+  border-top-left-radius: 999px;
+  border-bottom-left-radius: 999px;
+}
+.cal-bar.seg-end {
+  margin-right: 4px;
+  border-top-right-radius: 999px;
+  border-bottom-right-radius: 999px;
+}
+.cal-bar-label {
+  position: absolute;
+  left: 5px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
+  max-width: calc((100% + 4px) * var(--seg-span, 1) - 10px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 8.5px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--on-pc, #FFFFFF);
+  pointer-events: none;
+}
+.cal-proj-more {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--quiet);
+  pointer-events: none;
+}
+.cal-cell.selected .cal-proj-more { color: var(--on-key); }
+
 /* Unified Calendar view (일·월·년 + 프로젝트별 달력) */
 .cal-projects {
   display: flex;
@@ -671,12 +736,20 @@ button, input, select, textarea {
 .cal-period-row { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--quiet); }
 .cal-period-title { font-size: 11px; font-weight: 700; color: var(--quiet); margin-bottom: 1px; }
 .cal-period-name {
-  width: 110px;
-  flex-shrink: 0;
+  max-width: 96px;
+  min-width: 0;
+  flex-shrink: 1;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   font-weight: 600;
+}
+.cal-period-dates {
+  flex-shrink: 0;
+  font-size: 10px;
+  color: var(--quiet);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 .cal-period-track {
   flex: 1;
@@ -1480,6 +1553,26 @@ button, input, select, textarea {
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[ch]));
 
+  // Project color helpers for period bars inside the calendar (invalid values fall back to blue)
+  const safeHex = c => {
+    const v = String(c || '');
+    if (/^#[0-9a-fA-F]{6}$/.test(v)) return v;
+    if (/^#[0-9a-fA-F]{3}$/.test(v)) return '#' + v.slice(1).split('').map(ch => ch + ch).join('');
+    return '#2563EB';
+  };
+  const hexRgb = hex => {
+    const h = safeHex(hex).slice(1);
+    return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+  };
+  const hexRgba = (hex, a) => {
+    const [r, g, b] = hexRgb(hex);
+    return `rgba(${r},${g},${b},${a})`;
+  };
+  const onColor = hex => {
+    const [r, g, b] = hexRgb(hex);
+    return ((0.299 * r + 0.587 * g + 0.114 * b) > 165) ? '#111214' : '#FFFFFF';
+  };
+
   let selectedDate = sessionStorage.getItem('vp:date') || todayISO();
   let viewTab = sessionStorage.getItem('vp:tab') || 'day';
   let pendingDel = null;
@@ -1615,7 +1708,7 @@ button, input, select, textarea {
     document.getElementById('calYearPlanTitle').textContent = `연 계획 · ${selY}년 (${calYearGoals.length})`;
     renderPlanChips(document.getElementById('calMonthPlans'), calMonthGoals, projMap);
     renderPlanChips(document.getElementById('calYearPlans'), calYearGoals, projMap);
-    renderCalendar(document.getElementById('calGridCal'), selD, calTasks, tISO, projMap, 'cal');
+    renderCalendar(document.getElementById('calGridCal'), selD, calTasks, tISO, projMap, 'cal', calProjs);
     renderCalPeriods(selD, calProjs);
     const calDayTasks = calTasks.filter(t => t.date === selectedDate);
     const calDayTotal = calDayTasks.length;
@@ -1729,10 +1822,13 @@ button, input, select, textarea {
       if (s > startISO) from = Math.min(lastDate, Math.max(1, Number(s.slice(8, 10)) || 1));
       if (e < endISO) to = Math.min(lastDate, Math.max(1, Number(e.slice(8, 10)) || lastDate));
       if (to < from) { from = 1; to = lastDate; }
-      const color = p.color || '#2563EB';
+      const color = safeHex(p.color);
+      const rangeFrom = s !== '0000-01-01' ? s : `${y}-${pad(m + 1)}-${pad(from)}`;
+      const rangeTo = e !== '9999-12-31' ? e : `${y}-${pad(m + 1)}-${pad(to)}`;
+      const range = `${rangeFrom.slice(5, 7)}/${rangeFrom.slice(8, 10)}~${rangeTo.slice(5, 7)}/${rangeTo.slice(8, 10)}`;
       const row = document.createElement('div');
       row.className = 'cal-period-row';
-      row.innerHTML = `<span class="cal-period-name"><span class="dot" style="background:${color}; display:inline-block; margin-right:4px;"></span>${escapeHtml(p.name)}</span><div class="cal-period-track"><div class="cal-period-fill" style="left:${((from - 1) / lastDate) * 100}%; width:${((to - from + 1) / lastDate) * 100}%; background:${color}"></div></div>`;
+      row.innerHTML = `<span class="cal-period-name"><span class="dot" style="background:${color}; display:inline-block; margin-right:4px;"></span>${escapeHtml(p.name)}</span><span class="cal-period-dates">${range}</span><div class="cal-period-track"><div class="cal-period-fill" style="left:${((from - 1) / lastDate) * 100}%; width:${((to - from + 1) / lastDate) * 100}%; background:${color}"></div></div>`;
       wrap.appendChild(row);
     });
   }
@@ -1845,12 +1941,38 @@ button, input, select, textarea {
     });
   }
 
-  function renderCalendar(grid, selD, tasks, tISO, projMap, mode) {
+  function renderCalendar(grid, selD, tasks, tISO, projMap, mode, monthProjs) {
     grid.innerHTML = '';
     const y = selD.getFullYear();
     const m = selD.getMonth();
     const firstDow = new Date(y, m, 1).getDay();
     const lastDate = new Date(y, m + 1, 0).getDate();
+    const monthStartISO = `${y}-${pad(m + 1)}-01`;
+    const monthEndISO = `${y}-${pad(m + 1)}-${pad(lastDate)}`;
+    const isoOf = day => `${y}-${pad(m + 1)}-${pad(day)}`;
+
+    // Projects overlapping this month → stable stacked lanes for the color bars
+    const active = (monthProjs || []).map((p, i) => ({
+      p,
+      i,
+      s: (p.start || '').length === 10 ? p.start : '0000-01-01',
+      e: (p.end || '').length === 10 ? p.end : '9999-12-31'
+    })).filter(a => a.s <= monthEndISO && a.e >= monthStartISO)
+      .sort((a, b) => a.s.localeCompare(b.s) || a.e.localeCompare(b.e) || a.i - b.i);
+    const MAX_LANES = 3;
+    const laneEnds = [];
+    active.forEach(a => {
+      let lane = laneEnds.findIndex(end => end < a.s);
+      if (lane === -1) { lane = laneEnds.length; laneEnds.push(a.e); }
+      else laneEnds[lane] = a.e;
+      a.lane = lane;
+      a.color = safeHex(a.p.color);
+    });
+    const laneCount = Math.min(MAX_LANES, laneEnds.length);
+    grid.classList.remove('has-proj', 'lanes-1', 'lanes-2', 'lanes-3');
+    if (laneCount > 0) {
+      grid.classList.add('has-proj', 'lanes-' + laneCount);
+    }
 
     const byDate = {};
     tasks.forEach(t => {
@@ -1864,24 +1986,63 @@ button, input, select, textarea {
       grid.appendChild(e);
     }
     for (let day = 1; day <= lastDate; day++) {
-      const iso = `${y}-${pad(m + 1)}-${pad(day)}`;
+      const iso = isoOf(day);
+      const prevISO = day > 1 ? isoOf(day - 1) : '';
+      const nextISO = day < lastDate ? isoOf(day + 1) : '';
+      const dow = new Date(y, m, day).getDay();
       const dayList = byDate[iso] || [];
       const doneCount = dayList.filter(t => t.done).length;
       const allDone = dayList.length > 0 && doneCount === dayList.length;
       const cell = document.createElement('button');
       cell.type = 'button';
       cell.className = 'cal-cell' + (iso === tISO ? ' today' : '') + (iso === selectedDate ? ' selected' : '') + (allDone ? ' all-done' : '');
-      cell.setAttribute('aria-label', `${m + 1}월 ${day}일, 할 일 ${dayList.length}건 중 ${doneCount}건 완료`);
+      const covers = active.filter(a => a.s <= iso && a.e >= iso);
+      let barsHtml = '';
+      let extraCount = 0;
+      if (laneCount > 0) {
+        const bars = [];
+        for (let lane = 0; lane < laneCount; lane++) {
+          const a = covers.find(c => c.lane === lane);
+          if (!a) { bars.push('<span class="cal-bar empty" aria-hidden="true"></span>'); continue; }
+          const segStart = dow === 0 || day === 1 || !(a.s <= prevISO);
+          const segEnd = dow === 6 || day === lastDate || !(a.e >= nextISO);
+          const cls = 'cal-bar' + (segStart ? ' seg-start' : '') + (segEnd ? ' seg-end' : '');
+          let label = '';
+          if (segStart) {
+            let span = 1;
+            let d = day;
+            while (span < 7 && d < lastDate) {
+              const nd = d + 1;
+              if (new Date(y, m, nd).getDay() === 0) break;
+              const niso = isoOf(nd);
+              if (!(a.s <= niso && a.e >= niso)) break;
+              d = nd;
+              span++;
+            }
+            label = `<span class="cal-bar-label" style="--seg-span:${span}">${escapeHtml(a.p.name)}</span>`;
+          }
+          bars.push(`<span class="${cls}" style="--pc:${a.color}; --on-pc:${onColor(a.color)}">${label}</span>`);
+        }
+        extraCount = covers.filter(c => c.lane >= MAX_LANES).length;
+        barsHtml = `<span class="cal-bars" aria-hidden="true">${bars.join('')}</span>`;
+      }
+      const extraBadge = extraCount > 0 ? `<span class="cal-proj-more" aria-hidden="true">+${extraCount}</span>` : '';
+      // Soft color tint when one project covers the day; today/selected keep their own highlight
+      if (covers.length === 1 && iso !== tISO && iso !== selectedDate) {
+        cell.style.background = hexRgba(covers[0].color, 0.14);
+      }
+      const projLabel = covers.length ? `, 프로젝트 ${covers.map(c => c.p.name).join(', ')}` : '';
+      cell.setAttribute('aria-label', `${m + 1}월 ${day}일, 할 일 ${dayList.length}건 중 ${doneCount}건 완료${projLabel}`);
       const dots = dayList.slice(0, 3).map(t => {
         const p = t.projId && projMap ? projMap[t.projId] : null;
-        const color = (p && p.color) || '#2563EB';
+        const color = safeHex((p && p.color) || '#2563EB');
         return t.done
           ? `<span class="cal-dot done" style="border-color:${color}"></span>`
           : `<span class="cal-dot" style="background:${color}"></span>`;
       }).join('');
       const more = dayList.length > 3 ? `<span class="cal-more">+${dayList.length - 3}</span>` : '';
       const mark = allDone ? '<span class="cal-done-mark" aria-hidden="true">✓</span>' : '';
-      cell.innerHTML = `<span class="cal-day-num">${day}${mark}</span><div class="cal-dots">${dots}${more}</div>`;
+      cell.innerHTML = `<span class="cal-day-num">${day}${mark}</span>${barsHtml}<div class="cal-dots">${dots}${more}</div>${extraBadge}`;
       cell.addEventListener('click', () => {
         selectedDate = iso;
         sessionStorage.setItem('vp:date', iso);
