@@ -669,8 +669,9 @@ button, input, select, textarea {
 
 .cal-period-wrap { margin-bottom: 12px; display: flex; flex-direction: column; gap: 5px; }
 .cal-period-row { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--quiet); }
+.cal-period-title { font-size: 11px; font-weight: 700; color: var(--quiet); margin-bottom: 1px; }
 .cal-period-name {
-  width: 92px;
+  width: 110px;
   flex-shrink: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1611,6 +1612,7 @@ button, input, select, textarea {
       b.addEventListener('click', () => {
         calProjFilter = id;
         sessionStorage.setItem('vp:calProj', calProjFilter);
+        if (!id) document.getElementById('calQuickProj').value = '';
         render();
       });
       box.appendChild(b);
@@ -1643,7 +1645,7 @@ button, input, select, textarea {
 
   function renderCalPeriods(selD, projs) {
     const wrap = document.getElementById('calPeriodWrap');
-    wrap.innerHTML = '';
+    wrap.innerHTML = '<span class="cal-period-title">프로젝트 기간</span>';
     const y = selD.getFullYear();
     const m = selD.getMonth();
     const lastDate = new Date(y, m + 1, 0).getDate();
