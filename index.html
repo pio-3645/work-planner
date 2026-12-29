@@ -760,6 +760,27 @@ button, input, select, textarea {
   overflow: hidden;
 }
 .cal-period-fill { position: absolute; top: 0; bottom: 0; border-radius: 999px; opacity: .9; }
+.cal-period-count { flex-shrink: 0; font-size: 10px; color: var(--quiet); font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cal-sched-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-height: 20px; }
+.cal-sched-title { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; color: var(--text); min-width: 0; }
+.cal-sched-title .dot { width: 8px; height: 8px; }
+.cal-sched-count { font-size: 11px; font-weight: 600; color: var(--quiet); }
+.cal-sched-badge { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cal-sched-all { margin-left: auto; min-height: 28px; padding: 0 10px; border-radius: 999px; background: var(--fill); color: var(--text); font-size: 11px; font-weight: 700; cursor: pointer; flex-shrink: 0; }
+.cal-sched-all:active { transform: scale(.96); }
+.cal-sched-empty { font-size: 11px; color: var(--faint); }
+
+.cal-sched-breakdown { margin: 14px 0 2px; display: flex; flex-direction: column; gap: 8px; }
+.cal-proj-card { background: var(--fill); border-radius: var(--radius-part); padding: 10px 12px; display: flex; flex-direction: column; gap: 5px; }
+.cal-proj-card-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.cal-proj-card-name { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 700; color: var(--text); }
+.cal-proj-card-name .dot { width: 8px; height: 8px; }
+.cal-proj-cal-btn { margin-left: auto; background: var(--card); }
+.cal-proj-card-tasks { display: flex; flex-wrap: wrap; gap: 4px; }
+.cal-proj-task { font-size: 10.5px; font-weight: 600; padding: 2px 6px; border-radius: 8px; background: var(--card); color: var(--text); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cal-proj-task.done { color: var(--quiet); text-decoration: line-through; }
+.cal-proj-task-more { font-size: 10px; color: var(--quiet); align-self: center; }
+.cal-proj-card-goals { font-size: 10.5px; color: var(--quiet); line-height: 1.45; }
 
 .cal-day-panel {
   margin-top: 16px;
@@ -1196,15 +1217,15 @@ button, input, select, textarea {
     </article>
 
     <div class="seg" role="tablist" aria-label="보기 전환">
-      <button type="button" class="seg-btn" role="tab" data-tab="day" aria-selected="true">일</button>
-      <button type="button" class="seg-btn" role="tab" data-tab="cal" aria-selected="false">달력</button>
+      <button type="button" class="seg-btn" role="tab" data-tab="cal" aria-selected="true">달력</button>
+      <button type="button" class="seg-btn" role="tab" data-tab="day" aria-selected="false">일</button>
       <button type="button" class="seg-btn" role="tab" data-tab="month" aria-selected="false">월</button>
       <button type="button" class="seg-btn" role="tab" data-tab="year" aria-selected="false">년</button>
       <button type="button" class="seg-btn" role="tab" data-tab="proj" aria-selected="false">프로젝트</button>
     </div>
 
     <!-- Daily View -->
-    <section id="view-day" class="card">
+    <section id="view-day" class="card hidden">
       <div class="period-bar">
         <div class="period-nav">
           <button type="button" class="icon-btn" id="prevDay" aria-label="이전 날짜">
@@ -1239,7 +1260,7 @@ button, input, select, textarea {
     </section>
 
     <!-- Calendar View: 일·월·년 계획 통합 + 프로젝트별 달력 -->
-    <section id="view-cal" class="card hidden">
+    <section id="view-cal" class="card">
       <div class="period-bar">
         <div class="period-nav">
           <button type="button" class="icon-btn" id="prevCalMonth" aria-label="이전 달">
@@ -1270,13 +1291,14 @@ button, input, select, textarea {
         <div class="cal-strip-list" id="calYearPlans"></div>
       </div>
 
-      <div class="cal-period-wrap hidden" id="calPeriodWrap" aria-label="프로젝트 기간"></div>
+      <div class="cal-period-wrap hidden" id="calPeriodWrap" aria-label="프로젝트 일정 요약"></div>
 
       <div class="dow-row">
         <div class="dow">일</div><div class="dow">월</div><div class="dow">화</div>
         <div class="dow">수</div><div class="dow">목</div><div class="dow">금</div><div class="dow">토</div>
       </div>
       <div class="cal-grid" id="calGridCal"></div>
+      <div class="cal-sched-breakdown hidden" id="calProjBreakdown" aria-label="프로젝트 별 일정"></div>
 
       <div class="cal-day-panel">
         <div class="cal-day-head">
@@ -1574,7 +1596,7 @@ button, input, select, textarea {
   };
 
   let selectedDate = sessionStorage.getItem('vp:date') || todayISO();
-  let viewTab = sessionStorage.getItem('vp:tab') || 'day';
+  let viewTab = sessionStorage.getItem('vp:tab') || 'cal';
   let pendingDel = null;
   let editProjId = null;
   let selectedColor = '#2563EB';
@@ -1709,7 +1731,7 @@ button, input, select, textarea {
     renderPlanChips(document.getElementById('calMonthPlans'), calMonthGoals, projMap);
     renderPlanChips(document.getElementById('calYearPlans'), calYearGoals, projMap);
     renderCalendar(document.getElementById('calGridCal'), selD, calTasks, tISO, projMap, 'cal', calProjs);
-    renderCalPeriods(selD, calProjs);
+    renderCalPeriods(selD, calProjs, projs, tasks, goals, calProjFilter);
     const calDayTasks = calTasks.filter(t => t.date === selectedDate);
     const calDayTotal = calDayTasks.length;
     const calDayDone = calDayTasks.filter(t => t.done).length;
@@ -1800,21 +1822,22 @@ button, input, select, textarea {
     });
   }
 
-  function renderCalPeriods(selD, projs) {
+  function renderCalPeriods(selD, projs, allProjs, allTasks, allGoals, filterId) {
     const wrap = document.getElementById('calPeriodWrap');
-    wrap.innerHTML = '<span class="cal-period-title">프로젝트 기간</span>';
+    const bd = document.getElementById('calProjBreakdown');
     const y = selD.getFullYear();
     const m = selD.getMonth();
     const lastDate = new Date(y, m + 1, 0).getDate();
     const startISO = `${y}-${pad(m + 1)}-01`;
     const endISO = `${y}-${pad(m + 1)}-${pad(lastDate)}`;
-    const active = projs.filter(p => {
+    const ym = `${y}-${pad(m + 1)}`;
+    const yearStr = String(y);
+    const overlaps = p => {
       const s = (p.start || '').length === 10 ? p.start : '0000-01-01';
       const e = (p.end || '').length === 10 ? p.end : '9999-12-31';
       return s <= endISO && e >= startISO;
-    });
-    wrap.classList.toggle('hidden', active.length === 0);
-    active.forEach(p => {
+    };
+    const rangeInfo = p => {
       const s = (p.start || '').length === 10 ? p.start : '0000-01-01';
       const e = (p.end || '').length === 10 ? p.end : '9999-12-31';
       let from = 1;
@@ -1822,14 +1845,77 @@ button, input, select, textarea {
       if (s > startISO) from = Math.min(lastDate, Math.max(1, Number(s.slice(8, 10)) || 1));
       if (e < endISO) to = Math.min(lastDate, Math.max(1, Number(e.slice(8, 10)) || lastDate));
       if (to < from) { from = 1; to = lastDate; }
-      const color = safeHex(p.color);
       const rangeFrom = s !== '0000-01-01' ? s : `${y}-${pad(m + 1)}-${pad(from)}`;
       const rangeTo = e !== '9999-12-31' ? e : `${y}-${pad(m + 1)}-${pad(to)}`;
-      const range = `${rangeFrom.slice(5, 7)}/${rangeFrom.slice(8, 10)}~${rangeTo.slice(5, 7)}/${rangeTo.slice(8, 10)}`;
-      const row = document.createElement('div');
-      row.className = 'cal-period-row';
-      row.innerHTML = `<span class="cal-period-name"><span class="dot" style="background:${color}; display:inline-block; margin-right:4px;"></span>${escapeHtml(p.name)}</span><span class="cal-period-dates">${range}</span><div class="cal-period-track"><div class="cal-period-fill" style="left:${((from - 1) / lastDate) * 100}%; width:${((to - from + 1) / lastDate) * 100}%; background:${color}"></div></div>`;
-      wrap.appendChild(row);
+      return {
+        from, to,
+        text: `${rangeFrom.slice(5, 7)}/${rangeFrom.slice(8, 10)}~${rangeTo.slice(5, 7)}/${rangeTo.slice(8, 10)}`
+      };
+    };
+    const monthTasksOf = p => allTasks.filter(t => t.projId === p.id && (t.date || '').startsWith(ym));
+    const active = projs.filter(overlaps);
+    const sel = filterId ? (allProjs.find(p => p.id === filterId) || null) : null;
+
+    let headHtml;
+    if (filterId) {
+      const color = safeHex((sel && sel.color) || '#2563EB');
+      const name = sel ? sel.name : '선택한 프로젝트';
+      const rg = sel ? rangeInfo(sel) : null;
+      headHtml = `<div class="cal-sched-head"><span class="cal-sched-title"><span class="dot" style="background:${color}"></span>프로젝트 별 일정 · ${escapeHtml(name)}</span>${rg ? `<span class="cal-sched-badge" style="background:${hexRgba(color, 0.16)}; color:${color}">${rg.text}</span>` : ''}<button type="button" class="cal-sched-all" id="calShowAllBtn">전체 보기</button></div>`;
+    } else {
+      headHtml = `<div class="cal-sched-head"><span class="cal-sched-title">전체 프로젝트 일정</span><span class="cal-sched-count">${active.length ? `${active.length}개 프로젝트` : '해당 월 없음'}</span></div>`;
+    }
+
+    const rows = active.map(p => {
+      const color = safeHex(p.color);
+      const rg = rangeInfo(p);
+      const mt = monthTasksOf(p);
+      const md = mt.filter(t => t.done).length;
+      return `<div class="cal-period-row"><span class="cal-period-name"><span class="dot" style="background:${color}; display:inline-block; margin-right:4px;"></span>${escapeHtml(p.name)}</span><span class="cal-period-dates">${rg.text}</span><span class="cal-period-count">할 일 ${md}/${mt.length}</span><div class="cal-period-track"><div class="cal-period-fill" style="left:${((rg.from - 1) / lastDate) * 100}%; width:${((rg.to - rg.from + 1) / lastDate) * 100}%; background:${color}"></div></div></div>`;
+    }).join('');
+
+    if (filterId) {
+      wrap.classList.remove('hidden');
+      wrap.innerHTML = headHtml + (rows || '<span class="cal-sched-empty">이 달에는 프로젝트 기간이 없어요.</span>');
+      const showAll = document.getElementById('calShowAllBtn');
+      if (showAll) showAll.addEventListener('click', () => {
+        calProjFilter = '';
+        sessionStorage.setItem('vp:calProj', '');
+        document.getElementById('calQuickProj').value = '';
+        render();
+      });
+    } else {
+      wrap.classList.toggle('hidden', active.length === 0);
+      wrap.innerHTML = active.length ? headHtml + rows : '';
+    }
+
+    // 프로젝트 별 일정 breakdown — shown under the calendar in 전체 mode only
+    if (!bd) return;
+    const showBreakdown = !filterId && active.length > 0;
+    bd.classList.toggle('hidden', !showBreakdown);
+    if (!showBreakdown) { bd.innerHTML = ''; return; }
+    const cards = active.map(p => {
+      const color = safeHex(p.color);
+      const rg = rangeInfo(p);
+      const mt = monthTasksOf(p);
+      const md = mt.filter(t => t.done).length;
+      const mg = allGoals.filter(g => g.projId === p.id && g.scope === 'month' && g.key === ym);
+      const yg = allGoals.filter(g => g.projId === p.id && g.scope === 'year' && g.key === yearStr);
+      const taskTitles = mt.slice(0, 4).map(t => `<span class="cal-proj-task${t.done ? ' done' : ''}">${t.done ? '✓ ' : ''}${escapeHtml(t.title)}</span>`).join('');
+      const taskMore = mt.length > 4 ? `<span class="cal-proj-task-more">+${mt.length - 4}</span>` : '';
+      const goalBits = [];
+      if (mg.length) goalBits.push(`월 계획: ${mg.map(g => escapeHtml(g.title)).join(', ')}`);
+      if (yg.length) goalBits.push(`연 계획: ${yg.map(g => escapeHtml(g.title)).join(', ')}`);
+      return `<div class="cal-proj-card"><div class="cal-proj-card-head"><span class="cal-proj-card-name"><span class="dot" style="background:${color}"></span>${escapeHtml(p.name)}</span><span class="cal-period-dates">${rg.text}</span><span class="cal-period-count">할 일 ${md}/${mt.length}</span><button type="button" class="cal-open-btn cal-proj-cal-btn" data-proj="${escapeHtml(p.id)}">이 프로젝트 달력</button></div><div class="cal-proj-card-tasks">${taskTitles || '<span class="cal-proj-task-more">이번 달 할 일 없음</span>'}${taskMore}</div>${goalBits.length ? `<div class="cal-proj-card-goals">${goalBits.join(' · ')}</div>` : ''}</div>`;
+    }).join('');
+    bd.innerHTML = `<div class="cal-sched-head"><span class="cal-sched-title">프로젝트 별 일정</span><span class="cal-sched-count">${active.length}개 프로젝트</span></div>${cards}`;
+    bd.querySelectorAll('.cal-proj-cal-btn').forEach((btn, i) => {
+      if (active[i]) btn.dataset.proj = active[i].id;
+      btn.addEventListener('click', () => {
+        calProjFilter = btn.dataset.proj || '';
+        sessionStorage.setItem('vp:calProj', calProjFilter);
+        render();
+      });
     });
   }
 
