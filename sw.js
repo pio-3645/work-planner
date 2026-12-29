@@ -27,11 +27,22 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(
+      .then(keys => {
         // 같은 오리진(pio-3645.github.io)의 다른 PWA 캐시는 건드리지 않고 이 앱의 옛 캐시만 삭제
-        keys.filter(key => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME).map(key => caches.delete(key))
-      ))
-      .then(() => self.clients.claim())
+        const oldCaches = keys.filter(key => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME);
+        return Promise.all(oldCaches.map(key => caches.delete(key)))
+          .then(() => self.clients.claim())
+          .then(() => {
+            // 이전 버전 캐시가 있던 업데이트일 때만: 옛 index.html 을 들고 있는 열린 창도 새 HTML 로 이동
+            if (oldCaches.length === 0 || !self.clients.matchAll) return;
+            return self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+              .then(clients => Promise.all(clients.map(client => {
+                if (!client || typeof client.navigate !== 'function') return;
+                return client.navigate(client.url).catch(() => undefined);
+              })))
+              .catch(() => undefined);
+          });
+      })
   );
 });
 
