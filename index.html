@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>2027 업무 계획표 — 일·월·년 · 프로젝트 관리</title>
+<title>업무 계획표 — 일·월·년 · 프로젝트 관리</title>
 <style>
 :root {
   --ground: #F6F7F9;
@@ -278,6 +278,131 @@ button, input, select, textarea {
   cursor: pointer;
 }
 
+/* Quick add bar (Day tab) */
+.quick-add {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.quick-add-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+.quick-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 52px;
+  padding: 0 16px;
+  border-radius: 16px;
+  background: var(--fill);
+  font-size: 16px;
+  font-weight: 500;
+  outline: none;
+}
+.quick-input::placeholder { color: var(--faint); }
+.quick-input:focus { box-shadow: 0 0 0 2px var(--key); }
+.quick-submit {
+  min-width: 68px;
+  min-height: 52px;
+  padding: 0 16px;
+  border-radius: 16px;
+  background: var(--key);
+  color: var(--on-key);
+  font-size: 15px;
+  font-weight: 700;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: transform 120ms ease-out;
+}
+.quick-submit:active { transform: scale(.95); }
+.quick-opts {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.quick-chips {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--fill);
+  border-radius: 999px;
+  padding: 3px;
+}
+.chip {
+  min-height: 34px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--quiet);
+  cursor: pointer;
+  transition: transform 100ms ease-out;
+}
+.chip:active { transform: scale(.95); }
+.chip[aria-pressed="true"] {
+  background: var(--card);
+  color: var(--text);
+  box-shadow: 0 1px 3px rgb(0 0 0 / .12);
+}
+.quick-proj {
+  flex: 1;
+  min-width: 104px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--fill);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--quiet);
+  outline: none;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+.quick-proj:focus { box-shadow: 0 0 0 2px var(--key); }
+
+.day-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  font-size: 13px;
+  color: var(--quiet);
+  font-weight: 600;
+}
+.day-progress.done-all { color: var(--green); }
+.day-progress-track {
+  flex: 1;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--fill);
+  overflow: hidden;
+}
+.day-progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: var(--green);
+  transition: width 220ms ease-out;
+}
+.done-divider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 2px 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--quiet);
+}
+.done-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--fill);
+}
+
 /* Task rows */
 .list {
   display: flex;
@@ -294,26 +419,51 @@ button, input, select, textarea {
   min-height: 52px;
 }
 .chk {
-  width: 24px;
-  height: 24px;
-  border-radius: 8px;
-  border: 1.5px solid var(--quiet);
+  width: 44px;
+  height: 44px;
+  margin: -5px -6px -5px -8px;
+  border-radius: 14px;
+  border: 0;
+  background: transparent;
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   transition: transform 120ms ease-out;
+  -webkit-tap-highlight-color: transparent;
 }
-.chk:active { transform: scale(.9); }
-.chk.done {
-  background: var(--key);
-  border-color: var(--key);
-  color: var(--on-key);
+.chk:active { transform: scale(.88); }
+.chk-box {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  border: 2px solid var(--quiet);
+  background: var(--card);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1;
+  color: transparent;
+  transition: background 140ms ease-out, border-color 140ms ease-out, transform 120ms ease-out;
+}
+.chk.done .chk-box {
+  background: var(--green);
+  border-color: var(--green);
+  color: var(--card);
+  transform: scale(1.04);
+}
+.chk:focus-visible, .quick-submit:focus-visible, .chip:focus-visible, .quick-input:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
 }
 .task-body {
   min-width: 0;
   flex: 1;
+  cursor: pointer;
+  text-align: left;
 }
 .task-title {
   font-size: 14px;
@@ -736,7 +886,7 @@ button, input, select, textarea {
 
 <main class="app">
   <header class="topbar">
-    <h1 class="app-title">2027 업무 계획표</h1>
+    <h1 class="app-title">업무 계획표</h1>
     <div class="top-actions">
       <button type="button" class="pill-btn soft" id="openProjModal">
         <svg class="glyph glyph-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="7" rx="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
@@ -813,6 +963,24 @@ button, input, select, textarea {
           </button>
         </div>
         <button type="button" class="today-btn" id="goToday">오늘</button>
+      </div>
+      <div class="quick-add" id="quickAdd">
+        <div class="quick-add-row">
+          <input id="quickTitle" class="quick-input" type="text" maxlength="80" placeholder="오늘 할 일 입력..." aria-label="할 일 내용" autocomplete="off" enterkeyhint="done">
+          <button type="button" class="quick-submit" id="quickAddBtn">추가</button>
+        </div>
+        <div class="quick-opts">
+          <div class="quick-chips" id="quickPrio" role="group" aria-label="우선순위">
+            <button type="button" class="chip" data-prio="high" aria-pressed="false">높음</button>
+            <button type="button" class="chip" data-prio="mid" aria-pressed="true">보통</button>
+            <button type="button" class="chip" data-prio="low" aria-pressed="false">낮음</button>
+          </div>
+          <select id="quickProj" class="quick-proj" aria-label="연결 프로젝트"></select>
+        </div>
+      </div>
+      <div class="day-progress hidden" id="dayProgress">
+        <span id="dayProgressText">0건 중 0건 완료</span>
+        <div class="day-progress-track"><div class="day-progress-fill" id="dayProgressBar"></div></div>
       </div>
       <div class="list" id="dayTaskList"></div>
     </section>
@@ -901,7 +1069,7 @@ button, input, select, textarea {
 </main>
 
 <footer class="buyer-footer">
-  <p><strong>2027 업무 계획표</strong> · 오프라인 단일 HTML 파일 — 인터넷 연결 없이 브라우저에서 바로 동작하며, 입력한 내용은 이 브라우저에만 저장됩니다.</p>
+  <p><strong>업무 계획표</strong> · 오프라인 단일 HTML 파일 — 인터넷 연결 없이 브라우저에서 바로 동작하며, 입력한 내용은 이 브라우저에만 저장됩니다.</p>
   <p>다른 기기로 옮기거나 브라우저 데이터를 지우기 전에 「JSON 백업 저장」으로 파일을 보관해 주세요. [가상 예시]는 기능을 보여주기 위한 샘플입니다.</p>
 </footer>
 
@@ -951,7 +1119,7 @@ button, input, select, textarea {
     </div>
     <div class="field">
       <label for="pName">프로젝트 이름</label>
-      <input id="pName" class="input" type="text" maxlength="50" placeholder="예: 2027 신규 서비스 런칭">
+      <input id="pName" class="input" type="text" maxlength="50" placeholder="예: 신규 서비스 런칭">
     </div>
     <div class="field-row">
       <div class="field">
@@ -1038,6 +1206,7 @@ button, input, select, textarea {
   let editProjId = null;
   let selectedColor = '#2563EB';
   let goalScope = 'month';
+  let quickPrio = 'mid';
 
   const uid = pfx => `${pfx}:${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
 
@@ -1128,8 +1297,22 @@ button, input, select, textarea {
 
     // Day view
     document.getElementById('dayLabel').textContent = `${selD.getMonth() + 1}월 ${selD.getDate()}일 (${DAYS_KR[selD.getDay()]})`;
+    const quickInput = document.getElementById('quickTitle');
+    quickInput.placeholder = selectedDate === tISO ? '오늘 할 일 입력...' : `${selD.getMonth() + 1}월 ${selD.getDate()}일 할 일 입력...`;
+    const quickProjEl = document.getElementById('quickProj');
+    const prevQuickProj = quickProjEl.value;
+    fillProjSelect(quickProjEl, true);
+    quickProjEl.value = (prevQuickProj && projs.some(p => p.id === prevQuickProj)) ? prevQuickProj : '';
     const dayTasks = tasks.filter(t => t.date === selectedDate);
-    renderTaskList(document.getElementById('dayTaskList'), dayTasks, projMap, '이 날짜에 등록된 할 일이 없어요.');
+    const dayDone = dayTasks.filter(t => t.done).length;
+    const dayTotal = dayTasks.length;
+    const dayProgressEl = document.getElementById('dayProgress');
+    dayProgressEl.classList.toggle('hidden', dayTotal === 0);
+    dayProgressEl.classList.toggle('done-all', dayTotal > 0 && dayDone === dayTotal);
+    document.getElementById('dayProgressText').textContent = dayTotal ? `완료 ${dayDone} / ${dayTotal}건` : '0건 중 0건 완료';
+    document.getElementById('dayProgressBar').style.width = dayTotal ? `${Math.round((dayDone / dayTotal) * 100)}%` : '0%';
+    const dayEmptyMsg = '이 날짜에 등록된 할 일이 없어요.<br>위에 할 일을 입력하고 Enter를 눌러 추가하세요.';
+    renderTaskList(document.getElementById('dayTaskList'), dayTasks, projMap, dayEmptyMsg, false, true);
 
     // Upcoming sidebar
     renderTaskList(document.getElementById('upcomingList'), upcoming.slice(0, 6), projMap, '7일 이내 마감 업무가 없어요.', true);
@@ -1153,20 +1336,21 @@ button, input, select, textarea {
     renderProjects(projs, tasks);
   }
 
-  function renderTaskList(box, items, projMap, emptyMsg, showDate = false) {
+  function renderTaskList(box, items, projMap, emptyMsg, showDate = false, groupDone = false) {
     box.innerHTML = '';
     if (!items.length) {
       box.innerHTML = `<div class="empty">${emptyMsg}</div>`;
       return;
     }
-    items.forEach(t => {
+    const drawTask = t => {
       const p = t.projId ? projMap[t.projId] : null;
       const isConf = pendingDel === t.id;
       const row = document.createElement('div');
       row.className = 'task-row';
+      const checkLabel = `${t.done ? '완료 해제' : '완료 표시'}: ${t.title}`;
       row.innerHTML = `
-        <button type="button" class="chk${t.done ? ' done' : ''}" aria-label="${t.done ? '완료 해제' : '완료 표시'}">
-          ${t.done ? '<svg class="glyph glyph-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>' : ''}
+        <button type="button" class="chk${t.done ? ' done' : ''}" role="checkbox" aria-checked="${t.done ? 'true' : 'false'}" aria-label="${escapeHtml(checkLabel)}">
+          <span class="chk-box" aria-hidden="true">${t.done ? '✓' : ''}</span>
         </button>
         <div class="task-body">
           <div class="task-title${t.done ? ' done' : ''}">${escapeHtml(t.title)}</div>
@@ -1180,11 +1364,13 @@ button, input, select, textarea {
           ${isConf ? '삭제' : '<svg class="glyph glyph-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" x2="10" y1="11" y2="17"></line><line x1="14" x2="14" y1="11" y2="17"></line></svg>'}
         </button>
       `;
-      row.querySelector('.chk').addEventListener('click', () => {
+      const toggle = () => {
         t.done = !t.done;
         localStorage.setItem(t.id, JSON.stringify(t));
         render();
-      });
+      };
+      row.querySelector('.chk').addEventListener('click', toggle);
+      row.querySelector('.task-body').addEventListener('click', toggle);
       row.querySelector('.del-btn').addEventListener('click', () => {
         if (pendingDel === t.id) {
           localStorage.removeItem(t.id);
@@ -1197,7 +1383,20 @@ button, input, select, textarea {
         }
       });
       box.appendChild(row);
-    });
+    };
+    if (groupDone) {
+      items.filter(t => !t.done).forEach(drawTask);
+      const doneItems = items.filter(t => t.done);
+      if (doneItems.length) {
+        const divider = document.createElement('div');
+        divider.className = 'done-divider';
+        divider.innerHTML = `<span>완료됨 ${doneItems.length}건</span>`;
+        box.appendChild(divider);
+        doneItems.forEach(drawTask);
+      }
+    } else {
+      items.forEach(drawTask);
+    }
   }
 
   function renderGoalList(box, items, projMap) {
@@ -1212,8 +1411,8 @@ button, input, select, textarea {
       const row = document.createElement('div');
       row.className = 'task-row';
       row.innerHTML = `
-        <button type="button" class="chk${g.done ? ' done' : ''}" aria-label="목표 완료">
-          ${g.done ? '<svg class="glyph glyph-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>' : ''}
+        <button type="button" class="chk${g.done ? ' done' : ''}" role="checkbox" aria-checked="${g.done ? 'true' : 'false'}" aria-label="${g.done ? '목표 완료 해제' : '목표 완료'}: ${escapeHtml(g.title)}">
+          <span class="chk-box" aria-hidden="true">${g.done ? '✓' : ''}</span>
         </button>
         <div class="task-body">
           <div class="task-title${g.done ? ' done' : ''}">${escapeHtml(g.title)}</div>
@@ -1223,11 +1422,13 @@ button, input, select, textarea {
           ${isConf ? '삭제' : '<svg class="glyph glyph-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" x2="10" y1="11" y2="17"></line><line x1="14" x2="14" y1="11" y2="17"></line></svg>'}
         </button>
       `;
-      row.querySelector('.chk').addEventListener('click', () => {
+      const toggleGoal = () => {
         g.done = !g.done;
         localStorage.setItem(g.id, JSON.stringify(g));
         render();
-      });
+      };
+      row.querySelector('.chk').addEventListener('click', toggleGoal);
+      row.querySelector('.task-body').addEventListener('click', toggleGoal);
       row.querySelector('.del-btn').addEventListener('click', () => {
         if (pendingDel === g.id) {
           localStorage.removeItem(g.id);
@@ -1382,6 +1583,33 @@ button, input, select, textarea {
     });
   }
 
+  // Quick add (Day tab) — type a task, press Enter or tap 추가
+  function setQuickPrio(p) {
+    quickPrio = p;
+    document.querySelectorAll('#quickPrio .chip').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.prio === quickPrio)));
+  }
+  document.querySelectorAll('#quickPrio .chip').forEach(c => {
+    c.addEventListener('click', () => setQuickPrio(c.dataset.prio));
+  });
+  function quickAddTask() {
+    const input = document.getElementById('quickTitle');
+    const title = input.value.trim();
+    if (!title) { showToast('할 일 내용을 입력해 주세요'); input.focus(); return; }
+    const id = uid('task');
+    localStorage.setItem(id, JSON.stringify({
+      id, title, date: selectedDate, prio: quickPrio,
+      projId: document.getElementById('quickProj').value, done: false
+    }));
+    input.value = '';
+    render();
+    input.focus();
+    showToast('할 일을 추가했어요');
+  }
+  document.getElementById('quickAddBtn').addEventListener('click', quickAddTask);
+  document.getElementById('quickTitle').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); quickAddTask(); }
+  });
+
   // Wire tab switching
   document.querySelectorAll('.seg-btn').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -1531,7 +1759,7 @@ button, input, select, textarea {
     const p1 = 'proj:sample-1';
     const p2 = 'proj:sample-2';
     localStorage.setItem(p1, JSON.stringify({
-      id: p1, name: '2027 1분기 사업계획', start: t, end: toISO(pEnd1),
+      id: p1, name: '1분기 사업계획', start: t, end: toISO(pEnd1),
       status: 'active', color: '#2563EB', memo: '예산 확정 및 KPI 공유'
     }));
     localStorage.setItem(p2, JSON.stringify({
@@ -1558,7 +1786,7 @@ button, input, select, textarea {
   });
 
   // ---------- JSON 백업 저장 · 불러오기 (오프라인 데이터 이동용) ----------
-  const BACKUP_APP = 'work-planner-2027';
+  const BACKUP_APP = 'work-planner';
   const DATA_PREFIXES = ['proj:', 'task:', 'goal:'];
   const BACKUP_BUCKET = { proj: 'projects', task: 'tasks', goal: 'goals' };
 
@@ -1596,7 +1824,7 @@ button, input, select, textarea {
     const stamp = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}`;
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `work-planner-2027-backup-${stamp}.json`;
+    a.download = `work-planner-backup-${stamp}.json`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);

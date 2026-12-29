@@ -1,5 +1,5 @@
-/* 2027 업무 계획표 — Service Worker (cache-first, offline ready) */
-const CACHE_NAME = 'work-planner-pwa-v1';
+/* 업무 계획표 — Service Worker (cache-first, offline ready) */
+const CACHE_NAME = 'work-planner-pwa-v2';
 const PRECACHE_URLS = [
   './',
   './index.html',
@@ -11,7 +11,7 @@ const PRECACHE_URLS = [
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(PRECACHE_URLS))
+      .then(cache => cache.addAll(PRECACHE_URLS.map(url => new Request(url, { cache: 'reload' }))))
       .then(() => self.skipWaiting())
   );
 });
