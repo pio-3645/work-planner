@@ -1242,6 +1242,26 @@ button, input, select, textarea {
 .sync-now-btn { margin-bottom: 8px; }
 .sync-clear-btn { color: var(--quiet); }
 .sync-hint { margin: 12px 0 0; font-size: 11.5px; line-height: 1.5; color: var(--faint); }
+
+/* ---- v11: 전체 / 회사 / 개인·부업 전환 탭 · 구분 선택 · 구분 배지 ---- */
+.scope-bar { grid-column: 1 / -1; position: sticky; top: env(safe-area-inset-top, 0px); z-index: 24; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; background: var(--card); border-radius: 999px; padding: 4px; box-shadow: 0 2px 10px rgb(0 0 0 / .08); }
+.scope-tab { min-height: 44px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; font-size: 13px; font-weight: 700; color: var(--quiet); cursor: pointer; white-space: nowrap; padding: 0 6px; letter-spacing: -0.02em; transition: transform 120ms ease-out; }
+.scope-tab:active { transform: scale(.97); }
+.scope-tab[aria-selected="true"] { background: var(--key); color: var(--on-key); }
+.scope-tab-count { font-size: 11px; font-weight: 700; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; background: var(--fill); color: var(--quiet); font-variant-numeric: tabular-nums; }
+.scope-tab[aria-selected="true"] .scope-tab-count { background: var(--card); color: var(--key); }
+.scope-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.scope-opt { min-height: 44px; border-radius: var(--radius-part); background: var(--fill); color: var(--quiet); font-size: 14px; font-weight: 700; cursor: pointer; }
+.scope-opt[aria-pressed="true"] { background: var(--key); color: var(--on-key); }
+.scope-opt:active { transform: scale(.98); }
+.scope-badge { display: inline-flex; align-items: center; font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px; white-space: nowrap; line-height: 1.45; }
+.scope-badge.work { background: var(--blue-soft); color: var(--blue); }
+.scope-badge.personal { background: rgb(124 58 237 / .14); color: var(--violet); }
+.tag { white-space: nowrap; flex-shrink: 0; }
+.proj-title-row .scope-badge { flex-shrink: 0; }
+@media (prefers-color-scheme: dark) {
+  .scope-badge.personal { background: rgb(167 139 250 / .20); }
+}
 </style>
 <!-- PWA -->
 <link rel="manifest" href="manifest.json">
@@ -1269,6 +1289,18 @@ button, input, select, textarea {
     </div>
   </header>
 
+  <div class="scope-bar" id="scopeBar" role="tablist" aria-label="업무 구분 전환">
+    <button type="button" class="scope-tab" role="tab" data-scope-filter="all" aria-selected="true">
+      <span class="scope-tab-label">전체</span><span class="scope-tab-count" id="scopeCountAll">0</span>
+    </button>
+    <button type="button" class="scope-tab" role="tab" data-scope-filter="work" aria-selected="false">
+      <span class="scope-tab-label">회사</span><span class="scope-tab-count" id="scopeCountWork">0</span>
+    </button>
+    <button type="button" class="scope-tab" role="tab" data-scope-filter="personal" aria-selected="false">
+      <span class="scope-tab-label">개인·부업</span><span class="scope-tab-count" id="scopeCountPersonal">0</span>
+    </button>
+  </div>
+
   <section class="backup-bar" aria-label="백업 및 복원">
     <div class="backup-text">
       <strong>백업 · 복원</strong>
@@ -1291,7 +1323,7 @@ button, input, select, textarea {
     <article class="hero">
       <div class="hero-top">
         <div>
-          <p class="hero-label">전체 업무 완료율</p>
+          <p class="hero-label" id="heroLabel">전체 업무 완료율</p>
           <p class="hero-big"><span id="heroPct">0</span><span class="unit">%</span></p>
         </div>
         <span class="hero-label" id="heroSub" style="margin:0; text-align:right;">오늘 0건</span>
@@ -1556,6 +1588,14 @@ button, input, select, textarea {
       </button>
     </div>
     <div class="field">
+      <label>구분</label>
+      <div class="scope-pick" id="tScopePick" role="group" aria-label="할 일 구분">
+        <button type="button" class="scope-opt" data-val="work" aria-pressed="true">회사</button>
+        <button type="button" class="scope-opt" data-val="personal" aria-pressed="false">개인·부업</button>
+      </div>
+      <input type="hidden" id="tScope" value="work">
+    </div>
+    <div class="field">
       <label for="tTitle">할 일 내용</label>
       <input id="tTitle" class="input" type="text" maxlength="80" placeholder="예: 1분기 예산안 초안 공유">
     </div>
@@ -1589,6 +1629,14 @@ button, input, select, textarea {
       <button type="button" class="icon-btn" data-close="projSheet" aria-label="닫기">
         <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
       </button>
+    </div>
+    <div class="field">
+      <label>구분</label>
+      <div class="scope-pick" id="pScopePick" role="group" aria-label="프로젝트 구분">
+        <button type="button" class="scope-opt" data-val="work" aria-pressed="true">회사</button>
+        <button type="button" class="scope-opt" data-val="personal" aria-pressed="false">개인·부업</button>
+      </div>
+      <input type="hidden" id="pScope" value="work">
     </div>
     <div class="field">
       <label for="pName">프로젝트 이름</label>
@@ -1652,6 +1700,14 @@ button, input, select, textarea {
       <button type="button" class="icon-btn" data-close="goalSheet" aria-label="닫기">
         <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
       </button>
+    </div>
+    <div class="field">
+      <label>구분</label>
+      <div class="scope-pick" id="gScopePick" role="group" aria-label="목표 구분">
+        <button type="button" class="scope-opt" data-val="work" aria-pressed="true">회사</button>
+        <button type="button" class="scope-opt" data-val="personal" aria-pressed="false">개인·부업</button>
+      </div>
+      <input type="hidden" id="gScope" value="work">
     </div>
     <div class="field">
       <label for="gTitle">목표 내용</label>
@@ -1743,6 +1799,14 @@ button, input, select, textarea {
       <button type="button" class="icon-btn" data-close="issueSheet" aria-label="닫기">
         <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
       </button>
+    </div>
+    <div class="field">
+      <label>구분</label>
+      <div class="scope-pick" id="iScopePick" role="group" aria-label="문제 기록 구분">
+        <button type="button" class="scope-opt" data-val="work" aria-pressed="true">회사</button>
+        <button type="button" class="scope-opt" data-val="personal" aria-pressed="false">개인·부업</button>
+      </div>
+      <input type="hidden" id="iScope" value="work">
     </div>
     <div class="field">
       <label for="iProj">연결 프로젝트</label>
@@ -1859,6 +1923,115 @@ button, input, select, textarea {
   let editTaskId = null;
   let editIssueId = null;
   let adminChangeMode = false;
+
+  // ---------- 🔀 v11: 전체 / 회사 / 개인·부업 구분 ----------
+  // project·task·issue 는 scope:'work'|'personal', goal 은 기존 scope:'month'|'year' 와의 충돌을 피해 workScope 사용.
+  const SCOPE_LABEL = { work: '회사', personal: '개인·부업' };
+  const SCOPE_MIGRATED_KEY = 'cfg:scopeMigratedV11';
+  let scopeFilter = (function () {
+    try {
+      const v = localStorage.getItem('cfg:scopeFilter');
+      return (v === 'work' || v === 'personal' || v === 'all') ? v : 'all';
+    } catch (_) { return 'all'; }
+  })();
+
+  function isScopeValue(v) { return v === 'work' || v === 'personal'; }
+  function defaultNewScope() { return scopeFilter === 'personal' ? 'personal' : 'work'; }
+  function scopeLabelOf(s) { return SCOPE_LABEL[isScopeValue(s) ? s : 'work']; }
+  function itemExplicitScope(item) {
+    if (!item) return '';
+    if (isScopeValue(item.scope)) return item.scope;
+    if (isScopeValue(item.workScope)) return item.workScope;
+    return '';
+  }
+  function isAutoPersonalItem(item) {
+    if (!item) return false;
+    if (String(item.id || '').toLowerCase().indexOf('kmong') !== -1) return true;
+    const txt = String(item.title || item.name || item.problem || '');
+    return /크몽|부업|효율공방/.test(txt);
+  }
+  function effectiveScope(item, projMap) {
+    if (!item) return 'work';
+    const own = itemExplicitScope(item);
+    if (own) return own;
+    if (isAutoPersonalItem(item)) return 'personal';
+    if (item.projId && projMap && projMap[item.projId]) {
+      const p = projMap[item.projId];
+      const ps = itemExplicitScope(p);
+      if (ps) return ps;
+      if (isAutoPersonalItem(p)) return 'personal';
+    }
+    return 'work';
+  }
+  function scopeBadgeHtml(scope) {
+    const s = isScopeValue(scope) ? scope : 'work';
+    return `<span class="scope-badge ${s}">${SCOPE_LABEL[s]}</span>`;
+  }
+  function buildScopeBuckets(projs, tasks, goals, issues) {
+    const mapAll = Object.fromEntries(projs.map(p => [p.id, p]));
+    const counts = { all: 0, work: 0, personal: 0 };
+    const tally = item => { const s = effectiveScope(item, mapAll); counts[s]++; counts.all++; };
+    projs.forEach(tally);
+    tasks.forEach(tally);
+    goals.forEach(tally);
+    issues.forEach(tally);
+    const keep = item => scopeFilter === 'all' || effectiveScope(item, mapAll) === scopeFilter;
+    return {
+      counts,
+      projs: projs.filter(keep),
+      tasks: tasks.filter(keep),
+      goals: goals.filter(keep),
+      issues: issues.filter(keep)
+    };
+  }
+  /** 최초 1회: scope 가 없고 자동 분류 규칙(kmong/크몽/부업/효율공방)에 맞는 기존 항목을 'personal' 로 분류.
+   *  사용자가 직접 'work' 로 바꾼 항목은 scope/workScope 값이 이미 있으므로 다시 덮어쓰지 않는다. */
+  function migrateScopeV11() {
+    try { if (localStorage.getItem(SCOPE_MIGRATED_KEY) === '1') return; } catch (_) { return; }
+    const prefixes = ['proj:', 'task:', 'goal:', 'issue:'];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || !prefixes.some(p => k.indexOf(p) === 0)) continue;
+      try {
+        const obj = JSON.parse(localStorage.getItem(k));
+        if (!obj || typeof obj !== 'object' || !obj.id) continue;
+        if (itemExplicitScope(obj)) continue;
+        if (isAutoPersonalItem(obj)) {
+          if (k.indexOf('goal:') === 0) obj.workScope = 'personal';
+          else obj.scope = 'personal';
+          localStorage.setItem(k, JSON.stringify(obj));
+        }
+      } catch (_) {}
+    }
+    try { localStorage.setItem(SCOPE_MIGRATED_KEY, '1'); } catch (_) {}
+  }
+
+  let modalScopeTouched = { task: false, proj: false, goal: false, issue: false };
+  function setScopePicker(groupId, hiddenId, val) {
+    const v = isScopeValue(val) ? val : 'work';
+    const box = document.getElementById(groupId);
+    const hidden = document.getElementById(hiddenId);
+    if (hidden) hidden.value = v;
+    if (box) box.querySelectorAll('.scope-opt').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.val === v)));
+  }
+  function getScopePicker(hiddenId) {
+    const hidden = document.getElementById(hiddenId);
+    return isScopeValue(hidden && hidden.value) ? hidden.value : 'work';
+  }
+  function bindScopePicker(groupId, hiddenId, key) {
+    const box = document.getElementById(groupId);
+    if (!box) return;
+    box.querySelectorAll('.scope-opt').forEach(btn => {
+      btn.addEventListener('click', () => {
+        modalScopeTouched[key] = true;
+        setScopePicker(groupId, hiddenId, btn.dataset.val);
+      });
+    });
+  }
+  function allProjMap() {
+    const list = readAll('proj:');
+    return Object.fromEntries(list.map(p => [p.id, p]));
+  }
 
   const uid = pfx => `${pfx}:${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
 
@@ -2038,8 +2211,11 @@ button, input, select, textarea {
   function fmtDateDot(iso) { return iso ? String(iso).replace(/-/g, '.') : ''; }
 
 
-  function fillProjSelect(selectEl, includeNone = true) {
-    const projs = readAll('proj:').sort((a, b) => (a.end || '9999').localeCompare(b.end || '9999'));
+  function fillProjSelect(selectEl, includeNone = true, scopeOnly = undefined) {
+    const allProjs = readAll('proj:').sort((a, b) => (a.end || '9999').localeCompare(b.end || '9999'));
+    const allMap = Object.fromEntries(allProjs.map(p => [p.id, p]));
+    const restrict = (scopeOnly === undefined) ? (scopeFilter === 'all' ? '' : scopeFilter) : scopeOnly;
+    const projs = restrict ? allProjs.filter(p => effectiveScope(p, allMap) === restrict) : allProjs;
     selectEl.innerHTML = '';
     if (includeNone) {
       const o = document.createElement('option');
@@ -2056,16 +2232,21 @@ button, input, select, textarea {
   }
 
   function render() {
-    const projs = readAll('proj:').sort((a, b) => (a.end || '9999').localeCompare(b.end || '9999'));
-    const tasks = readAll('task:').sort((a, b) => {
+    const allProjs = readAll('proj:').sort((a, b) => (a.end || '9999').localeCompare(b.end || '9999'));
+    const allTasks = readAll('task:').sort((a, b) => {
       const pOrder = { high: 0, mid: 1, low: 2 };
       if (a.done !== b.done) return a.done ? 1 : -1;
       if ((a.date || '') !== (b.date || '')) return (a.date || '').localeCompare(b.date || '');
       return (pOrder[a.prio] ?? 1) - (pOrder[b.prio] ?? 1);
     });
-    const goals = readAll('goal:');
-    const issues = readAll('issue:');
-    const projMap = Object.fromEntries(projs.map(p => [p.id, p]));
+    const allGoals = readAll('goal:');
+    const allIssues = readAll('issue:');
+    const projMap = Object.fromEntries(allProjs.map(p => [p.id, p]));
+    const scoped = buildScopeBuckets(allProjs, allTasks, allGoals, allIssues);
+    const projs = scoped.projs;
+    const tasks = scoped.tasks;
+    const goals = scoped.goals;
+    const issues = scoped.issues;
 
     const tISO = todayISO();
     const selD = parseISO(selectedDate);
@@ -2073,7 +2254,7 @@ button, input, select, textarea {
     const selY = selectedDate.slice(0, 4);
 
     // Hide quick-sample card once data exists
-    document.getElementById('sampleCard').classList.toggle('hidden', projs.length > 0 || tasks.length > 0 || goals.length > 0 || issues.length > 0);
+    document.getElementById('sampleCard').classList.toggle('hidden', allProjs.length > 0 || allTasks.length > 0 || allGoals.length > 0 || allIssues.length > 0);
 
     // Hero stats
     const totalTasks = tasks.length;
@@ -2093,6 +2274,12 @@ button, input, select, textarea {
     document.getElementById('statProj').textContent = `${activeProjs}개`;
     document.getElementById('statSoon').textContent = `${upcoming.length}건`;
     document.getElementById('statDone').textContent = `${doneTasks} / ${totalTasks}`;
+    const heroLabelEl = document.getElementById('heroLabel');
+    if (heroLabelEl) heroLabelEl.textContent = scopeFilter === 'all' ? '전체 업무 완료율' : `${SCOPE_LABEL[scopeFilter]} 업무 완료율`;
+    // Scope tabs (v11)
+    document.querySelectorAll('.scope-tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.scopeFilter === scopeFilter)));
+    const scCountEls = { all: 'scopeCountAll', work: 'scopeCountWork', personal: 'scopeCountPersonal' };
+    Object.keys(scCountEls).forEach(k => { const el = document.getElementById(scCountEls[k]); if (el) el.textContent = String(scoped.counts[k]); });
 
     // Tabs
     document.querySelectorAll('.seg-btn').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === viewTab)));
@@ -2341,6 +2528,7 @@ button, input, select, textarea {
     }
     const drawTask = t => {
       const p = t.projId ? projMap[t.projId] : null;
+      const sc = effectiveScope(t, projMap);
       const isConf = pendingDel === t.id;
       const row = document.createElement('div');
       row.className = 'task-row';
@@ -2352,6 +2540,7 @@ button, input, select, textarea {
         <div class="task-body">
           <div class="task-title${t.done ? ' done' : ''}">${escapeHtml(t.title)}</div>
           <div class="task-meta">
+            ${scopeBadgeHtml(sc)}
             ${showDate ? `<span>${escapeHtml(t.date.slice(5).replace('-', '.'))}</span>` : ''}
             ${p ? `<span class="dot" style="background:${p.color || '#2563EB'}"></span><span>${escapeHtml(p.name)}</span>` : ''}
             <span class="tag ${t.prio || 'mid'}">${PRIO_LABEL[t.prio] || '보통'}</span>
@@ -2415,7 +2604,7 @@ button, input, select, textarea {
         </button>
         <div class="task-body">
           <div class="task-title${g.done ? ' done' : ''}">${escapeHtml(g.title)}</div>
-          ${p ? `<div class="task-meta"><span class="dot" style="background:${p.color || '#2563EB'}"></span><span>${escapeHtml(p.name)}</span></div>` : ''}
+          <div class="task-meta">${scopeBadgeHtml(effectiveScope(g, projMap))}${p ? `<span class="dot" style="background:${p.color || '#2563EB'}"></span><span>${escapeHtml(p.name)}</span>` : ''}</div>
         </div>
         <button type="button" class="del-btn${isConf ? ' confirm' : ''}" aria-label="삭제">
           ${isConf ? '삭제' : '<svg class="glyph glyph-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" x2="10" y1="11" y2="17"></line><line x1="14" x2="14" y1="11" y2="17"></line></svg>'}
@@ -2620,6 +2809,7 @@ button, input, select, textarea {
           <div class="proj-title-row">
             <span class="dot" style="background:${p.color || '#2563EB'}; width:10px; height:10px;"></span>
             <h3 class="proj-title">${escapeHtml(p.name)}</h3>
+            ${scopeBadgeHtml(effectiveScope(p, null))}
           </div>
           <span class="tag status-${p.status || 'active'}">${STATUS_LABEL[p.status] || '진행 중'}</span>
         </div>
@@ -2687,9 +2877,12 @@ button, input, select, textarea {
     const title = input.value.trim();
     if (!title) { showToast('할 일 내용을 입력해 주세요'); input.focus(); return; }
     const id = uid('task');
+    const qProjId = document.getElementById('quickProj').value;
+    const qProj = qProjId ? readAll('proj:').find(x => x.id === qProjId) : null;
+    const qScope = qProj ? effectiveScope(qProj, null) : defaultNewScope();
     localStorage.setItem(id, JSON.stringify({
       id, title, date: selectedDate, prio: quickPrio,
-      projId: document.getElementById('quickProj').value, done: false
+      projId: qProjId, scope: qScope, done: false
     }));
     input.value = '';
     render();
@@ -2714,9 +2907,12 @@ button, input, select, textarea {
     const title = input.value.trim();
     if (!title) { showToast('할 일 내용을 입력해 주세요'); input.focus(); return; }
     const id = uid('task');
+    const cqProjId = document.getElementById('calQuickProj').value;
+    const cqProj = cqProjId ? readAll('proj:').find(x => x.id === cqProjId) : null;
+    const cqScope = cqProj ? effectiveScope(cqProj, null) : defaultNewScope();
     localStorage.setItem(id, JSON.stringify({
       id, title, date: selectedDate, prio: calQuickPrio,
-      projId: document.getElementById('calQuickProj').value, done: false
+      projId: cqProjId, scope: cqScope, done: false
     }));
     input.value = '';
     render();
@@ -2797,6 +2993,8 @@ button, input, select, textarea {
     document.getElementById('tDate').value = selectedDate;
     document.getElementById('tPrio').value = 'mid';
     fillProjSelect(document.getElementById('tProj'), true);
+    modalScopeTouched.task = false;
+    setScopePicker('tScopePick', 'tScope', defaultNewScope());
     openSheet('taskSheet');
   });
   document.getElementById('saveTaskBtn').addEventListener('click', () => {
@@ -2805,10 +3003,11 @@ button, input, select, textarea {
     if (!title) { showToast('할 일 내용을 입력해 주세요'); return; }
     const prio = document.getElementById('tPrio').value;
     const projId = document.getElementById('tProj').value;
+    const scope = getScopePicker('tScope');
     if (editTaskId) {
       let prev = null;
       try { prev = JSON.parse(localStorage.getItem(editTaskId)); } catch (_) {}
-      const obj = Object.assign({ id: editTaskId, done: false }, prev || {}, { id: editTaskId, title, date, prio, projId });
+      const obj = Object.assign({ id: editTaskId, done: false }, prev || {}, { id: editTaskId, title, date, prio, projId, scope });
       localStorage.setItem(editTaskId, JSON.stringify(obj));
       editTaskId = null;
       closeSheet('taskSheet');
@@ -2817,7 +3016,7 @@ button, input, select, textarea {
       return;
     }
     const id = uid('task');
-    localStorage.setItem(id, JSON.stringify({ id, title, date, prio, projId, done: false }));
+    localStorage.setItem(id, JSON.stringify({ id, title, date, prio, projId, scope, done: false }));
     selectedDate = date;
     sessionStorage.setItem('vp:date', selectedDate);
     closeSheet('taskSheet');
@@ -2836,6 +3035,8 @@ button, input, select, textarea {
     document.getElementById('pStatus').value = 'active';
     document.getElementById('pMemo').value = '';
     setSelectedColor('#2563EB');
+    modalScopeTouched.proj = false;
+    setScopePicker('pScopePick', 'pScope', defaultNewScope());
     openSheet('projSheet');
   });
   document.querySelectorAll('#pSwatches .swatch').forEach(sw => {
@@ -2849,6 +3050,7 @@ button, input, select, textarea {
     const id = editProjId || uid('proj');
     localStorage.setItem(id, JSON.stringify({
       id, name,
+      scope: getScopePicker('pScope'),
       start: document.getElementById('pStart').value,
       end: document.getElementById('pEnd').value,
       status: document.getElementById('pStatus').value,
@@ -2869,7 +3071,11 @@ button, input, select, textarea {
     document.getElementById('gTitle').value = '';
     const sel = document.getElementById('gProj');
     fillProjSelect(sel, true);
-    sel.value = (defaultProj && readAll('proj:').some(p => p.id === defaultProj)) ? defaultProj : '';
+    const defInScope = defaultProj && readAll('proj:').some(p => p.id === defaultProj);
+    sel.value = defInScope ? defaultProj : '';
+    modalScopeTouched.goal = false;
+    const defP = defInScope ? readAll('proj:').find(p => p.id === defaultProj) : null;
+    setScopePicker('gScopePick', 'gScope', defP ? effectiveScope(defP, null) : defaultNewScope());
     openSheet('goalSheet');
   }
   document.getElementById('openGoalMonth').addEventListener('click', () => openGoalModal('month', ''));
@@ -2882,7 +3088,7 @@ button, input, select, textarea {
     const id = uid('goal');
     const key = goalScope === 'month' ? selectedDate.slice(0, 7) : selectedDate.slice(0, 4);
     localStorage.setItem(id, JSON.stringify({
-      id, scope: goalScope, key, title,
+      id, scope: goalScope, workScope: getScopePicker('gScope'), key, title,
       projId: document.getElementById('gProj').value,
       done: false
     }));
@@ -2902,30 +3108,30 @@ button, input, select, textarea {
     const p1 = 'proj:sample-1';
     const p2 = 'proj:sample-2';
     localStorage.setItem(p1, JSON.stringify({
-      id: p1, name: '1분기 사업계획', start: t, end: toISO(pEnd1),
+      id: p1, scope: 'work', name: '1분기 사업계획', start: t, end: toISO(pEnd1),
       status: 'active', color: '#2563EB', memo: '예산 확정 및 KPI 공유'
     }));
     localStorage.setItem(p2, JSON.stringify({
-      id: p2, name: '업무 자동화 리포트', start: t, end: toISO(pEnd2),
+      id: p2, scope: 'work', name: '업무 자동화 리포트', start: t, end: toISO(pEnd2),
       status: 'plan', color: '#0F8A5F', memo: '주간 보고 템플릿 표준화'
     }));
     localStorage.setItem('task:sample-1', JSON.stringify({
-      id: 'task:sample-1', title: '전년 실적 데이터 정리', date: t, prio: 'high', projId: p1, done: false
+      id: 'task:sample-1', scope: 'work', title: '전년 실적 데이터 정리', date: t, prio: 'high', projId: p1, done: false
     }));
     localStorage.setItem('task:sample-2', JSON.stringify({
-      id: 'task:sample-2', title: '팀 회의 안건 공유', date: toISO(d2), prio: 'mid', projId: p1, done: false
+      id: 'task:sample-2', scope: 'work', title: '팀 회의 안건 공유', date: toISO(d2), prio: 'mid', projId: p1, done: false
     }));
     localStorage.setItem('task:sample-3', JSON.stringify({
-      id: 'task:sample-3', title: '반복 집계 항목 목록화', date: toISO(d5), prio: 'low', projId: p2, done: false
+      id: 'task:sample-3', scope: 'work', title: '반복 집계 항목 목록화', date: toISO(d5), prio: 'low', projId: p2, done: false
     }));
     localStorage.setItem('goal:sample-m', JSON.stringify({
-      id: 'goal:sample-m', scope: 'month', key: t.slice(0, 7), title: '1분기 실행안 최종 승인', projId: p1, done: false
+      id: 'goal:sample-m', scope: 'month', workScope: 'work', key: t.slice(0, 7), title: '1분기 실행안 최종 승인', projId: p1, done: false
     }));
     localStorage.setItem('goal:sample-y', JSON.stringify({
-      id: 'goal:sample-y', scope: 'year', key: t.slice(0, 4), title: '주간 리포트 자동화 100% 정착', projId: p2, done: false
+      id: 'goal:sample-y', scope: 'year', workScope: 'work', key: t.slice(0, 4), title: '주간 리포트 자동화 100% 정착', projId: p2, done: false
     }));
     localStorage.setItem('issue:sample-1', JSON.stringify({
-      id: 'issue:sample-1', projId: p1, problem: '예시) 담당 부서별 예산 항목 양식이 서로 달라 취합이 지연됨',
+      id: 'issue:sample-1', projId: p1, scope: 'work', problem: '예시) 담당 부서별 예산 항목 양식이 서로 달라 취합이 지연됨',
       action: '', occurredAt: t, resolvedAt: '', status: 'open', updatedAt: new Date().toISOString()
     }));
     render();
@@ -3001,6 +3207,12 @@ button, input, select, textarea {
         const id = (typeof o.id === 'string' && o.id.indexOf(type + ':') === 0)
           ? o.id : `${type}:import-${Date.now()}-${i}`;
         const obj = Object.assign({}, o, { id });
+        if (type === 'goal') {
+          if (obj.workScope !== 'work' && obj.workScope !== 'personal') delete obj.workScope;
+        } else {
+          if (obj.scope !== 'work' && obj.scope !== 'personal') delete obj.scope;
+          if (obj.workScope !== 'work' && obj.workScope !== 'personal') delete obj.workScope;
+        }
         if (type === 'proj') {
           obj.name = String(obj.name || '').slice(0, 80);
           if (!obj.name) return;
@@ -3770,6 +3982,8 @@ button, input, select, textarea {
     document.getElementById('pStatus').value = p.status || 'active';
     document.getElementById('pMemo').value = p.memo || '';
     setSelectedColor(p.color || '#2563EB');
+    modalScopeTouched.proj = true;
+    setScopePicker('pScopePick', 'pScope', effectiveScope(p, null));
     openSheet('projSheet');
   }
 
@@ -3779,18 +3993,26 @@ button, input, select, textarea {
     document.getElementById('tTitle').value = t.title || '';
     document.getElementById('tDate').value = t.date || selectedDate;
     document.getElementById('tPrio').value = t.prio || 'mid';
-    fillProjSelect(document.getElementById('tProj'), true);
+    fillProjSelect(document.getElementById('tProj'), true, '');
     document.getElementById('tProj').value = (t.projId && readAll('proj:').some(p => p.id === t.projId)) ? t.projId : '';
     document.getElementById('saveTaskBtn').textContent = '저장하기';
+    modalScopeTouched.task = true;
+    setScopePicker('tScopePick', 'tScope', effectiveScope(t, allProjMap()));
     openSheet('taskSheet');
   }
 
   function openIssueModal(issue, defaultProj) {
     editIssueId = issue ? issue.id : null;
     document.getElementById('issueSheetTitle').textContent = issue ? '문제 기록 수정' : '문제 기록 추가';
-    fillProjSelect(document.getElementById('iProj'), true);
+    const issueProjMap = allProjMap();
+    fillProjSelect(document.getElementById('iProj'), true, issue ? '' : undefined);
     const wantProj = issue ? (issue.projId || '') : (defaultProj || '');
     document.getElementById('iProj').value = (wantProj && readAll('proj:').some(p => p.id === wantProj)) ? wantProj : '';
+    modalScopeTouched.issue = !!issue;
+    const issueScopeVal = issue
+      ? effectiveScope(issue, issueProjMap)
+      : ((wantProj && issueProjMap[wantProj]) ? effectiveScope(issueProjMap[wantProj], issueProjMap) : defaultNewScope());
+    setScopePicker('iScopePick', 'iScope', issueScopeVal);
     document.getElementById('iProblem').value = issue ? (issue.problem || '') : '';
     document.getElementById('iAction').value = issue ? (issue.action || '') : '';
     document.getElementById('iOccurredAt').value = issue ? (issue.occurredAt || todayISO()) : todayISO();
@@ -3812,7 +4034,7 @@ button, input, select, textarea {
       const tags = [];
       if (i.occurredAt === selectedDate) tags.push('발생');
       if (i.resolvedAt === selectedDate) tags.push('조치 완료');
-      return `<button type="button" class="cal-issue-item" data-issue="${escapeHtml(i.id)}"><span class="issue-status ${st}">${ISSUE_STATUS_LABEL[st] || '미조치'}</span><span class="cal-issue-item-text">${escapeHtml(i.problem)}${p ? ' · ' + escapeHtml(p.name) : ''}</span><span class="cal-issue-item-meta">${escapeHtml(tags.join(' · '))}</span></button>`;
+      return `<button type="button" class="cal-issue-item" data-issue="${escapeHtml(i.id)}"><span class="issue-status ${st}">${ISSUE_STATUS_LABEL[st] || '미조치'}</span>${scopeBadgeHtml(effectiveScope(i, projMap))}<span class="cal-issue-item-text">${escapeHtml(i.problem)}${p ? ' · ' + escapeHtml(p.name) : ''}</span><span class="cal-issue-item-meta">${escapeHtml(tags.join(' · '))}</span></button>`;
     }).join('');
     box.querySelectorAll('.cal-issue-item').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -3836,6 +4058,7 @@ button, input, select, textarea {
         <div class="proj-title-row">
           <span class="dot" style="background:${p.color || '#2563EB'}; width:10px; height:10px;"></span>
           <h3 class="proj-title">${escapeHtml(p.name)}</h3>
+          ${scopeBadgeHtml(effectiveScope(p, null))}
         </div>
         <span class="tag status-${p.status || 'active'}">${STATUS_LABEL[p.status] || '진행 중'}</span>
       </div>
@@ -3884,6 +4107,7 @@ button, input, select, textarea {
       <div class="task-body">
         <div class="task-title${t.done ? ' done' : ''}">${escapeHtml(t.title)}</div>
         <div class="task-meta">
+          ${scopeBadgeHtml(effectiveScope(t, projMap))}
           <span>${escapeHtml(fmtDateDot(t.date))}</span>
           ${p ? `<span class="dot" style="background:${p.color || '#2563EB'}"></span><span>${escapeHtml(p.name)}</span>` : ''}
           <span class="tag ${t.prio || 'mid'}">${PRIO_LABEL[t.prio] || '보통'}</span>
@@ -3926,6 +4150,7 @@ button, input, select, textarea {
     row.innerHTML = `
       <div class="issue-top">
         <span class="issue-status ${st}">${ISSUE_STATUS_LABEL[st] || '미조치'}</span>
+        ${scopeBadgeHtml(effectiveScope(i, projMap))}
         ${p ? `<span class="issue-proj"><span class="dot" style="background:${p.color || '#2563EB'}"></span>${escapeHtml(p.name)}</span>` : '<span class="tag status-plan">공통</span>'}
       </div>
       <div class="issue-problem">${escapeHtml(i.problem)}</div>
@@ -4073,34 +4298,38 @@ button, input, select, textarea {
     return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
   }
   function downloadListCsv() {
-    const projs = readAll('proj:');
-    const tasks = readAll('task:');
-    const issues = readAll('issue:');
-    const projMap = Object.fromEntries(projs.map(p => [p.id, p]));
+    const allProjs = readAll('proj:');
+    const allTasks = readAll('task:');
+    const allIssues = readAll('issue:');
+    const projMap = Object.fromEntries(allProjs.map(p => [p.id, p]));
+    const keep = item => scopeFilter === 'all' || effectiveScope(item, projMap) === scopeFilter;
+    const projs = allProjs.filter(keep);
+    const tasks = allTasks.filter(keep);
+    const issues = allIssues.filter(keep);
     const rows = getFilteredList(projs, tasks, issues);
     if (!rows.length) { showToast('저장할 항목이 없어요'); return; }
     let header = [];
     let lines = [];
     if (listSub === 'proj') {
-      header = ['프로젝트', '상태', '시작일', '마감일', '할 일 완료', '할 일 전체', '진행률(%)', '문제 건수', '미조치', '메모'];
+      header = ['구분', '프로젝트', '상태', '시작일', '마감일', '할 일 완료', '할 일 전체', '진행률(%)', '문제 건수', '미조치', '메모'];
       lines = rows.map(p => {
         const linked = tasks.filter(t => t.projId === p.id);
         const done = linked.filter(t => t.done).length;
         const pct = linked.length ? Math.round((done / linked.length) * 100) : (p.status === 'done' ? 100 : 0);
         const linkedIssues = issues.filter(i => i.projId === p.id);
-        return [p.name, STATUS_LABEL[p.status] || '진행 중', p.start || '', p.end || '', done, linked.length, pct, linkedIssues.length, linkedIssues.filter(i => issueStatusOf(i) !== 'done').length, p.memo || ''];
+        return [scopeLabelOf(effectiveScope(p, projMap)), p.name, STATUS_LABEL[p.status] || '진행 중', p.start || '', p.end || '', done, linked.length, pct, linkedIssues.length, linkedIssues.filter(i => issueStatusOf(i) !== 'done').length, p.memo || ''];
       });
     } else if (listSub === 'task') {
-      header = ['날짜', '할 일', '프로젝트', '우선순위', '상태'];
+      header = ['구분', '날짜', '할 일', '프로젝트', '우선순위', '상태'];
       lines = rows.map(t => {
         const p = t.projId ? projMap[t.projId] : null;
-        return [t.date || '', t.title || '', p ? p.name : '공통', PRIO_LABEL[t.prio] || '보통', t.done ? '완료' : '진행중'];
+        return [scopeLabelOf(effectiveScope(t, projMap)), t.date || '', t.title || '', p ? p.name : '공통', PRIO_LABEL[t.prio] || '보통', t.done ? '완료' : '진행중'];
       });
     } else {
-      header = ['문제 발생일', '조치 완료일', '상태', '프로젝트', '문제 발생', '조치'];
+      header = ['구분', '문제 발생일', '조치 완료일', '상태', '프로젝트', '문제 발생', '조치'];
       lines = rows.map(i => {
         const p = i.projId ? projMap[i.projId] : null;
-        return [i.occurredAt || '', i.resolvedAt || '', ISSUE_STATUS_LABEL[issueStatusOf(i)] || '미조치', p ? p.name : '공통', i.problem || '', i.action || ''];
+        return [scopeLabelOf(effectiveScope(i, projMap)), i.occurredAt || '', i.resolvedAt || '', ISSUE_STATUS_LABEL[issueStatusOf(i)] || '미조치', p ? p.name : '공통', i.problem || '', i.action || ''];
       });
     }
     const csv = '\uFEFF' + [header].concat(lines).map(r => r.map(csvCell).join(',')).join('\r\n') + '\r\n';
@@ -4116,7 +4345,6 @@ button, input, select, textarea {
     setTimeout(() => URL.revokeObjectURL(a.href), 1500);
     showToast(`엑셀용 파일을 저장했어요 (${rows.length}건)`);
   }
-
   function setSelectedColor(color) {
     selectedColor = safeHex(color);
     const swatches = document.querySelectorAll('#pSwatches .swatch');
@@ -4176,7 +4404,7 @@ button, input, select, textarea {
     if (editIssueId) { try { old = JSON.parse(localStorage.getItem(editIssueId)); } catch (_) {} }
     const now = new Date().toISOString();
     localStorage.setItem(id, JSON.stringify({
-      id, projId, problem, action, occurredAt, resolvedAt, status,
+      id, projId, scope: getScopePicker('iScope'), problem, action, occurredAt, resolvedAt, status,
       createdAt: old && old.createdAt ? old.createdAt : now,
       updatedAt: now
     }));
@@ -4254,10 +4482,37 @@ button, input, select, textarea {
     });
   });
 
+  // ---------- 🔀 v11: 전체 / 회사 / 개인·부업 전환 탭 · 구분 선택기 바인딩 ----------
+  document.querySelectorAll('.scope-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const next = btn.dataset.scopeFilter;
+      if (next !== 'all' && next !== 'work' && next !== 'personal') return;
+      scopeFilter = next;
+      try { localStorage.setItem('cfg:scopeFilter', scopeFilter); } catch (_) {}
+      pendingDel = null;
+      render();
+    });
+  });
+  bindScopePicker('tScopePick', 'tScope', 'task');
+  bindScopePicker('pScopePick', 'pScope', 'proj');
+  bindScopePicker('gScopePick', 'gScope', 'goal');
+  bindScopePicker('iScopePick', 'iScope', 'issue');
+  [['tProj', 'tScopePick', 'tScope', 'task'], ['gProj', 'gScopePick', 'gScope', 'goal'], ['iProj', 'iScopePick', 'iScope', 'issue']].forEach(cfg => {
+    const sel = document.getElementById(cfg[0]);
+    if (!sel) return;
+    sel.addEventListener('change', () => {
+      if (modalScopeTouched[cfg[3]] || scopeFilter !== 'all') return;
+      const p = sel.value ? readAll('proj:').find(x => x.id === sel.value) : null;
+      setScopePicker(cfg[1], cfg[2], p ? effectiveScope(p, null) : defaultNewScope());
+    });
+  });
+
   render();
 
   // 동기화 초기화: localStorage 변경 감지 훅을 설치하고, 자동 동기화가 ON 이면 타이머를 걸고 한 번 맞춘다.
   installSyncStorageHook();
+  migrateScopeV11();
+  render();
   syncAutoToggleUi();
   startAutoSyncTimer();
   if (isSyncConfigured()) {
