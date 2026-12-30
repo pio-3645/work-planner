@@ -4,7 +4,7 @@
  * - 아이콘·manifest 등 정적 자산: stale-while-revalidate (캐시 즉시 응답 + 백그라운드 갱신)
  * - install: skipWaiting() 즉시 활성화 / activate: 이 앱의 옛 캐시 삭제 + clients.claim()
  */
-const CACHE_NAME = 'work-planner-pwa-v11';
+const CACHE_NAME = 'work-planner-pwa-v12';
 const CACHE_PREFIX = 'work-planner-pwa-';
 const HTML_TIMEOUT_MS = 4000;
 const PRECACHE_URLS = [
