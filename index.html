@@ -1274,6 +1274,29 @@ button, input, select, textarea {
 .list-group-title { margin: 0; font-size: 14px; font-weight: 700; color: var(--text); letter-spacing: -0.02em; white-space: nowrap; line-height: 1.35; }
 .list-group-count { flex-shrink: 0; display: inline-flex; align-items: center; min-height: 22px; padding: 2px 8px; border-radius: 999px; background: var(--fill); color: var(--text); font-size: 11.5px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; line-height: 1.3; }
 .list-group-items { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+
+/* ---- v14: 제작일정 템플릿 · 부적합(이슈) 확장 ---- */
+.topbar { flex-wrap: wrap; row-gap: 8px; }
+.top-actions { flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
+.tpl-hint { margin: 0 0 14px; font-size: 12.5px; line-height: 1.55; color: var(--quiet); }
+.tpl-preview { margin: 2px 0 12px; padding: 10px 12px; background: var(--fill); border-radius: var(--radius-part); display: flex; flex-direction: column; gap: 4px; max-height: 196px; overflow-y: auto; }
+.tpl-preview-head { font-size: 11.5px; font-weight: 700; color: var(--quiet); margin-bottom: 2px; }
+.tpl-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; line-height: 1.45; }
+.tpl-row-name { min-width: 0; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tpl-row-date { flex-shrink: 0; color: var(--quiet); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tpl-row-d { margin-left: 5px; font-size: 10.5px; font-weight: 700; color: var(--faint); }
+.issue-meta { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.issue-tag { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--card); color: var(--quiet); white-space: nowrap; }
+.issue-delay { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--amber-soft); color: var(--amber); white-space: nowrap; }
+.issue-delay.same-day { background: var(--green-soft); color: var(--green); }
+.issue-cause { font-size: 12.5px; color: var(--quiet); line-height: 1.45; }
+.issue-delay-preview { margin: -2px 0 12px; font-size: 12px; font-weight: 600; color: var(--quiet); line-height: 1.5; }
+.issue-delay-preview[data-tone="ok"] { color: var(--amber); }
+.issue-delay-preview[data-tone="same"] { color: var(--green); }
+.issue-delay-preview[data-tone="err"] { color: var(--red); }
+.toast.has-action { display: inline-flex; align-items: center; gap: 10px; border-radius: 20px; max-width: calc(100vw - 24px); text-align: left; }
+.toast-btn { pointer-events: auto; flex-shrink: 0; min-height: 32px; padding: 0 12px; border-radius: 999px; background: rgb(255 255 255 / .22); color: var(--on-key); font-size: 12.5px; font-weight: 700; cursor: pointer; }
+.toast-btn:active { transform: scale(.96); }
 </style>
 <!-- PWA -->
 <link rel="manifest" href="manifest.json">
@@ -1297,6 +1320,10 @@ button, input, select, textarea {
       <button type="button" class="pill-btn" id="openTaskModal">
         <svg class="glyph glyph-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
         할 일
+      </button>
+      <button type="button" class="pill-btn soft" id="openTplModal">
+        <svg class="glyph glyph-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
+        제작일정 템플릿
       </button>
     </div>
   </header>
@@ -1828,6 +1855,31 @@ button, input, select, textarea {
       <label for="iProblem">문제 발생</label>
       <textarea id="iProblem" class="textarea" maxlength="300" placeholder="예: 서보 드라이브 알람 E-07 발생"></textarea>
     </div>
+    <div class="field-row">
+      <div class="field">
+        <label for="iAxis">축 (AXIS)</label>
+        <input id="iAxis" class="input" type="text" maxlength="20" list="axisOptions" placeholder="예: GX, GY, Z, 전장" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="iFault">불량처</label>
+        <select id="iFault" class="select">
+          <option value="">선택 없음</option>
+          <option value="설계">설계</option>
+          <option value="제작">제작</option>
+          <option value="구매">구매</option>
+          <option value="제어">제어</option>
+          <option value="기타">기타</option>
+        </select>
+      </div>
+    </div>
+    <datalist id="axisOptions">
+      <option value="GX"></option><option value="GY"></option><option value="WX"></option><option value="WY"></option>
+      <option value="G3RPS"></option><option value="W3RPS"></option><option value="Z"></option><option value="전장"></option>
+    </datalist>
+    <div class="field">
+      <label for="iCause">원인</label>
+      <input id="iCause" class="input" type="text" maxlength="200" placeholder="예: 체결 토크 부족, 도면 치수 누락" autocomplete="off">
+    </div>
     <div class="field">
       <label for="iAction">조치</label>
       <textarea id="iAction" class="textarea" maxlength="500" placeholder="예: 케이블 커넥터 재체결 후 정상 확인 (미조치 시 비워 둠)"></textarea>
@@ -1838,10 +1890,11 @@ button, input, select, textarea {
         <input id="iOccurredAt" class="input" type="date">
       </div>
       <div class="field">
-        <label for="iResolvedAt">조치 완료일</label>
+        <label for="iResolvedAt">조치일 (완료일)</label>
         <input id="iResolvedAt" class="input" type="date">
       </div>
     </div>
+    <div class="issue-delay-preview" id="iDelayPreview" aria-live="polite">발생일과 조치일을 넣으면 지연일수를 자동으로 계산해요.</div>
     <div class="field">
       <label for="iStatus">상태</label>
       <select id="iStatus" class="select">
@@ -1853,6 +1906,31 @@ button, input, select, textarea {
     <div class="admin-err" id="issueErr" role="alert"></div>
     <button type="button" class="btn-primary" id="saveIssueBtn">저장하기</button>
     <button type="button" class="btn-quiet admin-danger hidden" id="deleteIssueBtn" style="margin-top:8px;">이 문제 기록 삭제</button>
+  </div>
+</div>
+
+<!-- Manufacture Schedule Template Modal -->
+<div class="sheet-backdrop" id="tplSheet" role="dialog" aria-modal="true" aria-labelledby="tplSheetTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="tplSheetTitle">제작일정 템플릿</h2>
+      <button type="button" class="icon-btn" data-close="tplSheet" aria-label="닫기">
+        <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+      </button>
+    </div>
+    <p class="tpl-hint">표준 제작일정 16단계를 <strong>[회사]</strong> 프로젝트로 한 번에 만들어요. 시작일만 고르면 36일 일정이 자동으로 계산돼요.</p>
+    <div class="field">
+      <label for="tplName">호기 / 프로젝트 이름</label>
+      <input id="tplName" class="input" type="text" maxlength="40" placeholder="예: 장비 #1" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="tplStart">시작일 (D+0)</label>
+      <input id="tplStart" class="input" type="date">
+    </div>
+    <div class="tpl-preview" id="tplPreview" aria-label="생성될 16단계 일정 미리보기"></div>
+    <div class="admin-err" id="tplErr" role="alert"></div>
+    <button type="button" class="btn-primary" id="tplSaveBtn">16단계 일정 만들기</button>
+    <button type="button" class="btn-quiet hidden" id="tplForceBtn" style="margin-top:8px;">같은 이름으로 그래도 추가</button>
   </div>
 </div>
 
@@ -1887,6 +1965,27 @@ button, input, select, textarea {
   const STATUS_LABEL = { active: '진행 중', plan: '예정', hold: '보류', done: '완료' };
   const PRIO_LABEL = { high: '높음', mid: '보통', low: '낮음' };
   const ISSUE_STATUS_LABEL = { open: '미조치', working: '조치중', done: '조치 완료' };
+
+  // v14: 표준 제작일정 템플릿 (16단계 · 시작일 기준 D+N)
+  const MFG_TEMPLATE = [
+    { name: '정반 Align', d: 0 },
+    { name: 'GX-Axis 조립', d: 5 },
+    { name: 'GY-Axis 조립', d: 9 },
+    { name: 'WX-Axis 조립', d: 11 },
+    { name: 'WY-Axis 조립', d: 17 },
+    { name: '직각도 측정 (GX/GY · WX/WY)', d: 25 },
+    { name: 'G3RPS-Axis 조립', d: 12 },
+    { name: 'W3RPS-Axis 조립', d: 19 },
+    { name: '케이블 & 공압 배선', d: 19 },
+    { name: 'Utility Box (공압/전장)', d: 5 },
+    { name: 'Chuck 조립', d: 22 },
+    { name: '구동테스트', d: 23 },
+    { name: '디버깅', d: 25 },
+    { name: '측정', d: 31 },
+    { name: '고객사 검수', d: 35 },
+    { name: '납품', d: 36 }
+  ];
+  const MFG_TPL_TAG = 'manufacture';
 
   const pad = n => String(n).padStart(2, '0');
   const toISO = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -2062,10 +2161,25 @@ button, input, select, textarea {
 
   function showToast(msg) {
     const el = document.getElementById('toast');
+    el.classList.remove('has-action');
     el.textContent = msg;
     el.classList.add('show');
     clearTimeout(showToast._t);
     showToast._t = setTimeout(() => el.classList.remove('show'), 2100);
+  }
+  // v14: 되돌리기 버튼이 있는 토스트 (제작일정 템플릿 생성 직후 등)
+  function showToastAction(msg, label, onAction, ms = 6000) {
+    const el = document.getElementById('toast');
+    el.innerHTML = `<span class="toast-text">${escapeHtml(msg)}</span><button type="button" class="toast-btn">${escapeHtml(label)}</button>`;
+    el.classList.add('show', 'has-action');
+    clearTimeout(showToast._t);
+    const btn = el.querySelector('.toast-btn');
+    if (btn) btn.addEventListener('click', () => {
+      clearTimeout(showToast._t);
+      el.classList.remove('show', 'has-action');
+      onAction();
+    });
+    showToast._t = setTimeout(() => { el.classList.remove('show', 'has-action'); }, ms);
   }
 
   function openSheet(id) { const t = document.getElementById('toast'); if (t) t.classList.remove('show'); document.getElementById(id).classList.add('open'); }
@@ -2219,6 +2333,30 @@ button, input, select, textarea {
     if (!i) return 'open';
     if (i.status === 'done' || i.status === 'working' || i.status === 'open') return i.status;
     return i.resolvedAt ? 'done' : 'open';
+  }
+  // v14: 제작일정 템플릿 · 부적합 지연일수 도우미
+  const addDaysISO = (iso, n) => { const d = parseISO(iso); d.setDate(d.getDate() + n); return toISO(d); };
+  const daysBetweenISO = (fromISO, toISOStr) => {
+    if (!fromISO || !toISOStr) return null;
+    const a = parseISO(fromISO), b = parseISO(toISOStr);
+    if (isNaN(a.getTime()) || isNaN(b.getTime())) return null;
+    return Math.round((b - a) / 86400000);
+  };
+  function issueDelayDays(i) {
+    if (!i || !i.occurredAt || !i.resolvedAt) return null;
+    const n = daysBetweenISO(i.occurredAt, i.resolvedAt);
+    return n === null ? null : Math.max(0, n);
+  }
+  function issueDelayBadge(i) {
+    const d = issueDelayDays(i);
+    if (d === null) return '';
+    return `<span class="issue-delay${d === 0 ? ' same-day' : ''}" title="발생일부터 조치일까지 ${d}일">지연 ${d}일</span>`;
+  }
+  function issueExtraTags(i) {
+    const bits = [];
+    if (i && i.axis) bits.push(`<span class="issue-tag">축 ${escapeHtml(i.axis)}</span>`);
+    if (i && i.fault) bits.push(`<span class="issue-tag">불량처 ${escapeHtml(i.fault)}</span>`);
+    return bits.join('');
   }
   function fmtDateDot(iso) { return iso ? String(iso).replace(/-/g, '.') : ''; }
 
@@ -2862,10 +3000,12 @@ button, input, select, textarea {
       card.querySelector('.del-p').addEventListener('click', () => {
         if (pendingDel === p.id) {
           askAdminPassword('프로젝트 삭제', `「${p.name}」 프로젝트를 삭제하려면 관리자 암호를 입력해 주세요.`, () => {
+            const tplLinked = (p.template === MFG_TPL_TAG) ? readAll('task:').filter(t => t.projId === p.id) : [];
             localStorage.removeItem(p.id);
+            tplLinked.forEach(t => localStorage.removeItem(t.id));
             pendingDel = null;
             render();
-            showToast('프로젝트를 삭제했어요');
+            showToast(tplLinked.length ? `프로젝트와 제작일정 ${tplLinked.length}단계를 삭제했어요` : '프로젝트를 삭제했어요');
           });
         } else {
           pendingDel = p.id;
@@ -4026,13 +4166,48 @@ button, input, select, textarea {
       : ((wantProj && issueProjMap[wantProj]) ? effectiveScope(issueProjMap[wantProj], issueProjMap) : defaultNewScope());
     setScopePicker('iScopePick', 'iScope', issueScopeVal);
     document.getElementById('iProblem').value = issue ? (issue.problem || '') : '';
+    document.getElementById('iAxis').value = issue ? (issue.axis || '') : '';
+    setIssueFaultValue(issue ? (issue.fault || '') : '');
+    document.getElementById('iCause').value = issue ? (issue.cause || '') : '';
     document.getElementById('iAction').value = issue ? (issue.action || '') : '';
     document.getElementById('iOccurredAt').value = issue ? (issue.occurredAt || todayISO()) : todayISO();
     document.getElementById('iResolvedAt').value = issue ? (issue.resolvedAt || '') : '';
     document.getElementById('iStatus').value = issue ? issueStatusOf(issue) : 'open';
     document.getElementById('issueErr').textContent = '';
     document.getElementById('deleteIssueBtn').classList.toggle('hidden', !issue);
+    updateIssueDelayPreview();
     openSheet('issueSheet');
+  }
+
+  // v14: 불량처 선택값 반영(목록에 없는 값이면 옵션을 임시로 추가)
+  function setIssueFaultValue(v) {
+    const sel = document.getElementById('iFault');
+    if (!sel) return;
+    const val = String(v || '');
+    if (val && !Array.prototype.some.call(sel.options, o => o.value === val)) {
+      const o = document.createElement('option');
+      o.value = val;
+      o.textContent = val;
+      sel.appendChild(o);
+    }
+    sel.value = val;
+  }
+  // v14: 발생일 · 조치일 → 지연일수 미리보기
+  function updateIssueDelayPreview() {
+    const el = document.getElementById('iDelayPreview');
+    if (!el) return;
+    const occ = document.getElementById('iOccurredAt').value;
+    const res = document.getElementById('iResolvedAt').value;
+    if (!occ || !res) {
+      el.removeAttribute('data-tone');
+      el.textContent = '발생일과 조치일을 넣으면 지연일수를 자동으로 계산해요.';
+      return;
+    }
+    const n = daysBetweenISO(occ, res);
+    if (n === null) { el.removeAttribute('data-tone'); el.textContent = '날짜를 확인해 주세요.'; return; }
+    if (n < 0) { el.dataset.tone = 'err'; el.textContent = `조치일이 발생일보다 ${-n}일 빨라요. 날짜를 확인해 주세요.`; return; }
+    el.dataset.tone = n === 0 ? 'same' : 'ok';
+    el.textContent = `지연일수 ${n}일 (발생일 ${fmtDateDot(occ)} → 조치일 ${fmtDateDot(res)})`;
   }
 
   function renderCalIssues(items, projMap) {
@@ -4044,6 +4219,10 @@ button, input, select, textarea {
       const p = i.projId ? projMap[i.projId] : null;
       const st = issueStatusOf(i);
       const tags = [];
+      if (i.axis) tags.push('축 ' + i.axis);
+      if (i.fault) tags.push(i.fault);
+      const dly = issueDelayDays(i);
+      if (dly !== null) tags.push('지연 ' + dly + '일');
       if (i.occurredAt === selectedDate) tags.push('발생');
       if (i.resolvedAt === selectedDate) tags.push('조치 완료');
       return `<button type="button" class="cal-issue-item" data-issue="${escapeHtml(i.id)}"><span class="issue-status ${st}">${ISSUE_STATUS_LABEL[st] || '미조치'}</span>${scopeBadgeHtml(effectiveScope(i, projMap))}<span class="cal-issue-item-text">${escapeHtml(i.problem)}${p ? ' · ' + escapeHtml(p.name) : ''}</span><span class="cal-issue-item-meta">${escapeHtml(tags.join(' · '))}</span></button>`;
@@ -4094,10 +4273,12 @@ button, input, select, textarea {
     card.querySelector('.del-p').addEventListener('click', () => {
       if (pendingDel === p.id) {
         askAdminPassword('프로젝트 삭제', `「${p.name}」 프로젝트를 삭제하려면 관리자 암호를 입력해 주세요.`, () => {
+          const tplLinked = (p.template === MFG_TPL_TAG) ? readAll('task:').filter(t => t.projId === p.id) : [];
           localStorage.removeItem(p.id);
+          tplLinked.forEach(t => localStorage.removeItem(t.id));
           pendingDel = null;
           render();
-          showToast('프로젝트를 삭제했어요');
+          showToast(tplLinked.length ? `프로젝트와 제작일정 ${tplLinked.length}단계를 삭제했어요` : '프로젝트를 삭제했어요');
         });
       } else {
         pendingDel = p.id;
@@ -4165,7 +4346,9 @@ button, input, select, textarea {
         ${scopeBadgeHtml(effectiveScope(i, projMap))}
         ${p ? `<span class="issue-proj"><span class="dot" style="background:${p.color || '#2563EB'}"></span>${escapeHtml(p.name)}</span>` : '<span class="tag status-plan">공통</span>'}
       </div>
+      ${(i.axis || i.fault || issueDelayDays(i) !== null) ? `<div class="issue-meta">${issueExtraTags(i)}${issueDelayBadge(i)}</div>` : ''}
       <div class="issue-problem">${escapeHtml(i.problem)}</div>
+      ${i.cause ? `<div class="issue-cause">원인: ${escapeHtml(i.cause)}</div>` : ''}
       <div class="issue-action${i.action ? '' : ' empty-action'}">${i.action ? '조치: ' + escapeHtml(i.action) : '조치 내용이 아직 없어요'}</div>
       <div class="issue-dates">
         <span>문제 발생일 ${escapeHtml(fmtDateDot(i.occurredAt) || '-')}</span>
@@ -4241,7 +4424,7 @@ button, input, select, textarea {
     if (listStatus !== 'all') rows = rows.filter(i => issueStatusOf(i) === listStatus);
     if (q) rows = rows.filter(i => {
       const p = i.projId ? projs.find(x => x.id === i.projId) : null;
-      return (String(i.problem || '') + ' ' + String(i.action || '') + ' ' + (p ? p.name : '')).toLowerCase().indexOf(q) !== -1;
+      return (String(i.problem || '') + ' ' + String(i.action || '') + ' ' + String(i.axis || '') + ' ' + String(i.fault || '') + ' ' + String(i.cause || '') + ' ' + (p ? p.name : '')).toLowerCase().indexOf(q) !== -1;
     });
     rows.sort((a, b) => String(b.occurredAt || '').localeCompare(String(a.occurredAt || '')) || String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
     return rows;
@@ -4370,10 +4553,11 @@ button, input, select, textarea {
         return [scopeLabelOf(effectiveScope(t, projMap)), t.date || '', t.title || '', p ? p.name : '공통', PRIO_LABEL[t.prio] || '보통', t.done ? '완료' : '진행중'];
       });
     } else {
-      header = ['구분', '문제 발생일', '조치 완료일', '상태', '프로젝트', '문제 발생', '조치'];
+      header = ['구분', '문제 발생일', '조치 완료일', '상태', '프로젝트', '문제 발생', '조치', '축', '불량처', '원인', '지연일수'];
       lines = rows.map(i => {
         const p = i.projId ? projMap[i.projId] : null;
-        return [scopeLabelOf(effectiveScope(i, projMap)), i.occurredAt || '', i.resolvedAt || '', ISSUE_STATUS_LABEL[issueStatusOf(i)] || '미조치', p ? p.name : '공통', i.problem || '', i.action || ''];
+        const dly = issueDelayDays(i);
+        return [scopeLabelOf(effectiveScope(i, projMap)), i.occurredAt || '', i.resolvedAt || '', ISSUE_STATUS_LABEL[issueStatusOf(i)] || '미조치', p ? p.name : '공통', i.problem || '', i.action || '', i.axis || '', i.fault || '', i.cause || '', dly === null ? '' : dly];
       });
     }
     const csv = '\uFEFF' + [header].concat(lines).map(r => r.map(csvCell).join(',')).join('\r\n') + '\r\n';
@@ -4442,6 +4626,9 @@ button, input, select, textarea {
     if (status !== 'done') resolvedAt = '';
     const occurredAt = document.getElementById('iOccurredAt').value || todayISO();
     const projId = document.getElementById('iProj').value || '';
+    const axis = document.getElementById('iAxis').value.trim();
+    const fault = document.getElementById('iFault').value || '';
+    const cause = document.getElementById('iCause').value.trim();
     const isEdit = !!editIssueId;
     const id = editIssueId || uid('issue');
     let old = null;
@@ -4449,6 +4636,7 @@ button, input, select, textarea {
     const now = new Date().toISOString();
     localStorage.setItem(id, JSON.stringify({
       id, projId, scope: getScopePicker('iScope'), problem, action, occurredAt, resolvedAt, status,
+      axis, fault, cause,
       createdAt: old && old.createdAt ? old.createdAt : now,
       updatedAt: now
     }));
@@ -4462,10 +4650,14 @@ button, input, select, textarea {
     const res = document.getElementById('iResolvedAt');
     if (st === 'done') { if (!res.value) res.value = todayISO(); }
     else res.value = '';
+    updateIssueDelayPreview();
   });
   document.getElementById('iResolvedAt').addEventListener('change', () => {
     if (document.getElementById('iResolvedAt').value) document.getElementById('iStatus').value = 'done';
+    updateIssueDelayPreview();
   });
+  document.getElementById('iOccurredAt').addEventListener('change', updateIssueDelayPreview);
+  document.getElementById('iOccurredAt').addEventListener('input', updateIssueDelayPreview);
   document.getElementById('deleteIssueBtn').addEventListener('click', () => {
     if (!editIssueId) return;
     const id = editIssueId;
@@ -4479,6 +4671,109 @@ button, input, select, textarea {
       showToast('문제 기록을 삭제했어요');
     });
   });
+
+  // ---------- 🏭 v14: 표준 제작일정 템플릿(16단계) ----------
+  let tplUndo = null;
+
+  function suggestedTplName() {
+    const names = readAll('proj:').map(p => String(p.name || ''));
+    let n = 1;
+    while (names.indexOf(`제작일정 · 장비 #${n}`) !== -1) n += 1;
+    return `장비 #${n}`;
+  }
+  function tplProjectNameOf(raw) {
+    const v = String(raw || '').trim();
+    if (!v) return '';
+    return /^제작일정/.test(v) ? v : `제작일정 · ${v}`;
+  }
+  function renderTplPreview() {
+    const box = document.getElementById('tplPreview');
+    if (!box) return;
+    const startEl = document.getElementById('tplStart');
+    const start = (startEl && startEl.value) || todayISO();
+    const okDate = /^\d{4}-\d{2}-\d{2}$/.test(start) && !isNaN(parseISO(start).getTime());
+    const rows = MFG_TEMPLATE.map((st, idx) => {
+      const dateTxt = okDate ? addDaysISO(start, st.d).replace(/-/g, '.') : '-';
+      return `<div class="tpl-row"><span class="tpl-row-name">${idx + 1}. ${escapeHtml(st.name)}</span><span class="tpl-row-date">${dateTxt}<span class="tpl-row-d">D+${st.d}</span></span></div>`;
+    }).join('');
+    box.innerHTML = `<div class="tpl-preview-head">표준 제작일정 16단계 미리보기</div>${rows}`;
+  }
+  function openTplModal() {
+    document.getElementById('tplName').value = suggestedTplName();
+    document.getElementById('tplStart').value = todayISO();
+    document.getElementById('tplErr').textContent = '';
+    document.getElementById('tplForceBtn').classList.add('hidden');
+    renderTplPreview();
+    openSheet('tplSheet');
+    setTimeout(() => { try { document.getElementById('tplName').select(); } catch (_) {} }, 80);
+  }
+  function createTplSchedule(force) {
+    const err = document.getElementById('tplErr');
+    const nameRaw = document.getElementById('tplName').value.trim();
+    const start = document.getElementById('tplStart').value || '';
+    if (!nameRaw) { err.textContent = '호기 이름을 입력해 주세요. 예: 장비 #1'; document.getElementById('tplName').focus(); return; }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(start) || isNaN(parseISO(start).getTime())) { err.textContent = '시작일을 선택해 주세요.'; document.getElementById('tplStart').focus(); return; }
+    const projName = tplProjectNameOf(nameRaw);
+    const dup = readAll('proj:').some(p => p.name === projName);
+    if (dup && !force) {
+      err.textContent = `「${projName}」 프로젝트가 이미 있어요. 같은 일정을 한 번 더 만들려면 아래 「같은 이름으로 그래도 추가」를 눌러 주세요.`;
+      document.getElementById('tplForceBtn').classList.remove('hidden');
+      return;
+    }
+    const projId = uid('proj');
+    const endISO = addDaysISO(start, 36);
+    localStorage.setItem(projId, JSON.stringify({
+      id: projId, scope: 'work', name: projName, start, end: endISO, status: 'active',
+      color: '#0D9488', memo: '표준 제작일정 템플릿 (16단계)', template: MFG_TPL_TAG, templateVersion: 1
+    }));
+    const createdTaskIds = [];
+    const idBase = projId.slice('proj:'.length);
+    MFG_TEMPLATE.forEach((st, idx) => {
+      const tid = `task:${idBase}-s${pad(idx + 1)}`;
+      localStorage.setItem(tid, JSON.stringify({
+        id: tid, scope: 'work', title: st.name, date: addDaysISO(start, st.d), prio: 'mid',
+        projId, done: false, template: MFG_TPL_TAG, dplus: st.d
+      }));
+      createdTaskIds.push(tid);
+    });
+    tplUndo = { projId, taskIds: createdTaskIds, projName };
+    selectedDate = start;
+    sessionStorage.setItem('vp:date', selectedDate);
+    closeSheet('tplSheet');
+    render();
+    showToastAction('제작일정 16단계를 만들었어요', '되돌리기', () => {
+      if (!tplUndo) return;
+      const undo = tplUndo;
+      tplUndo = null;
+      if (localStorage.getItem(undo.projId)) localStorage.removeItem(undo.projId);
+      undo.taskIds.forEach(id => { if (localStorage.getItem(id)) localStorage.removeItem(id); });
+      render();
+      showToast('제작일정을 되돌렸어요');
+    });
+  }
+  (function bindTplUi() {
+    const openBtn = document.getElementById('openTplModal');
+    if (openBtn) openBtn.addEventListener('click', openTplModal);
+    const nameEl = document.getElementById('tplName');
+    if (nameEl) nameEl.addEventListener('input', () => {
+      document.getElementById('tplErr').textContent = '';
+      document.getElementById('tplForceBtn').classList.add('hidden');
+    });
+    const startEl = document.getElementById('tplStart');
+    if (startEl) {
+      const onStart = () => {
+        renderTplPreview();
+        document.getElementById('tplErr').textContent = '';
+        document.getElementById('tplForceBtn').classList.add('hidden');
+      };
+      startEl.addEventListener('input', onStart);
+      startEl.addEventListener('change', onStart);
+    }
+    const saveEl = document.getElementById('tplSaveBtn');
+    if (saveEl) saveEl.addEventListener('click', () => createTplSchedule(false));
+    const forceEl = document.getElementById('tplForceBtn');
+    if (forceEl) forceEl.addEventListener('click', () => createTplSchedule(true));
+  })();
 
   // 관리자 암호 확인 모달 · 보안 설정
   document.getElementById('adminAuthOk').addEventListener('click', submitAdminPrompt);
