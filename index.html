@@ -1349,6 +1349,28 @@ button, input, select, textarea {
 .hol-item-del { flex-shrink: 0; width: 44px; height: 44px; min-width: 44px; min-height: 44px; border-radius: 999px; background: var(--card); color: var(--quiet); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
 .hol-item-del:active { transform: scale(.94); }
 .hol-empty { margin: 0; padding: 10px 12px; border-radius: var(--radius-part); background: var(--fill); font-size: 12.5px; color: var(--quiet); text-align: center; }
+
+/* ---- v16: 프로젝트 안 일정표 · 전체 삭제 ---- */
+.proj-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 2px; }
+.proj-actions .cal-open-btn { min-height: 38px; padding: 0 12px; font-size: 12.5px; font-weight: 700; }
+.proj-actions .sched-p { background: var(--blue-soft); color: var(--blue); }
+.proj-actions .proj-del-all { width: auto; min-width: 0; min-height: 38px; padding: 0 12px; border-radius: 999px; background: var(--red-soft); color: var(--red); font-size: 12.5px; font-weight: 700; }
+.proj-actions .del-btn { min-width: 38px; min-height: 38px; background: var(--card); }
+.sched-proj-line { margin: 0 0 10px; padding: 10px 12px; border-radius: var(--radius-part); background: var(--fill); font-size: 14px; font-weight: 700; color: var(--text); line-height: 1.4; word-break: break-word; }
+.sched-proj-line span { display: block; margin-bottom: 2px; font-size: 11px; font-weight: 700; color: var(--quiet); }
+.tpl-row-edit.is-done .tpl-calc-date::before { content: '✓ 완료'; display: block; margin-bottom: 1px; font-size: 9px; font-weight: 700; line-height: 1.1; color: var(--green); }
+.tpl-cols-head, .tpl-row-edit.is-done { }
+.btn-danger { width: 100%; min-height: 46px; border-radius: var(--radius-part); background: var(--red); color: #FFFFFF; font-size: 15px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; }
+.btn-danger:active { transform: scale(.98); }
+.projdel-lead { margin: 0 0 10px; font-size: 13.5px; line-height: 1.5; color: var(--text); }
+.projdel-proj { margin: 0 0 10px; padding: 12px; border-radius: var(--radius-part); background: var(--fill); font-size: 14.5px; font-weight: 700; color: var(--text); line-height: 1.4; word-break: break-word; }
+.projdel-list { list-style: none; margin: 0 0 10px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.projdel-list li { background: var(--fill); border-radius: var(--radius-part); padding: 10px 6px; text-align: center; font-size: 11.5px; color: var(--quiet); font-weight: 600; line-height: 1.35; }
+.projdel-list li strong { display: block; margin-top: 3px; font-size: 14px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
+.projdel-list li.has strong { color: var(--red); }
+.projdel-note { margin: 0 0 10px; font-size: 12px; color: var(--quiet); line-height: 1.5; }
+.projdel-btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.projdel-btn-row .btn-quiet, .projdel-btn-row .btn-danger { min-height: 46px; font-size: 14.5px; }
 </style>
 <!-- PWA -->
 <link rel="manifest" href="manifest.json">
@@ -1372,10 +1394,6 @@ button, input, select, textarea {
       <button type="button" class="pill-btn" id="openTaskModal">
         <svg class="glyph glyph-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
         할 일
-      </button>
-      <button type="button" class="pill-btn soft" id="openTplModal">
-        <svg class="glyph glyph-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
-        제작일정 만들기
       </button>
     </div>
   </header>
@@ -1785,6 +1803,7 @@ button, input, select, textarea {
       <textarea id="pMemo" class="textarea" placeholder="핵심 목표, 담당자, 참고 사항"></textarea>
     </div>
     <button type="button" class="btn-primary" id="saveProjBtn">저장하기</button>
+    <button type="button" class="btn-quiet" id="saveProjSchedBtn" style="margin-top:8px;">저장하고 일정표 만들기</button>
   </div>
 </div>
 
@@ -1966,26 +1985,23 @@ button, input, select, textarea {
   </div>
 </div>
 
-<!-- Manufacture Schedule Modal (v15: 직접 입력형) -->
+<!-- Schedule Modal (v16: 프로젝트 안 일정표 만들기 · 편집) -->
 <div class="sheet-backdrop" id="tplSheet" role="dialog" aria-modal="true" aria-labelledby="tplSheetTitle">
   <div class="sheet">
     <div class="sheet-head">
-      <h2 id="tplSheetTitle">제작일정 만들기</h2>
+      <h2 id="tplSheetTitle">일정표 편집</h2>
       <button type="button" class="icon-btn" data-close="tplSheet" aria-label="닫기">
         <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
       </button>
     </div>
-    <p class="tpl-hint">공정 이름과 <strong>D+일수</strong>를 직접 입력하면 <strong>[회사]</strong> 프로젝트로 만들어요. 시작일을 바꾸면 오른쪽 날짜가 바로 다시 계산돼요.</p>
+    <p class="sched-proj-line" id="tplProjLine"></p>
+    <p class="tpl-hint">공정 이름과 <strong>D+일수</strong>를 입력하면 <strong>시작일 + D+일수</strong>로 날짜가 계산돼요. 시작일을 바꾸면 모든 공정 날짜가 바로 다시 계산돼요.</p>
     <div class="field">
-      <label for="tplName">호기 / 프로젝트 이름</label>
-      <input id="tplName" class="input" type="text" maxlength="40" placeholder="예: 장비 #1" autocomplete="off">
-    </div>
-    <div class="field">
-      <label for="tplStart">시작일 (D+0)</label>
+      <label for="tplStart">프로젝트 시작일 (D+0)</label>
       <input id="tplStart" class="input" type="date">
     </div>
     <div class="tpl-list-head">
-      <span class="tpl-list-title">공정 직접 입력</span>
+      <span class="tpl-list-title">공정 목록</span>
       <span class="tpl-list-count" id="tplRowCount">0개</span>
     </div>
     <div class="tpl-cols-head" aria-hidden="true"><span>공정 이름</span><span>D+일수</span><span>날짜</span><span></span></div>
@@ -2003,8 +2019,32 @@ button, input, select, textarea {
     </div>
     <div class="tpl-note" id="tplNote" aria-live="polite"></div>
     <div class="admin-err" id="tplErr" role="alert"></div>
-    <button type="button" class="btn-primary" id="tplSaveBtn">제작일정 만들기</button>
-    <button type="button" class="btn-quiet hidden" id="tplForceBtn" style="margin-top:8px;">같은 이름으로 그래도 추가</button>
+    <button type="button" class="btn-primary" id="tplSaveBtn">저장</button>
+  </div>
+</div>
+
+<!-- Project Delete All Confirm Modal (v16) -->
+<div class="sheet-backdrop" id="projDelSheet" role="dialog" aria-modal="true" aria-labelledby="projDelTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="projDelTitle">프로젝트 전체 삭제</h2>
+      <button type="button" class="icon-btn" data-close="projDelSheet" aria-label="닫기">
+        <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+      </button>
+    </div>
+    <p class="projdel-lead">아래 프로젝트와 연결된 항목을 <strong>모두 삭제</strong>할까요?</p>
+    <div class="projdel-proj" id="projDelName"></div>
+    <ul class="projdel-list" aria-label="함께 삭제될 연결 항목">
+      <li id="projDelLiTask">할 일<strong id="projDelTaskCount">0건</strong></li>
+      <li id="projDelLiGoal">목표<strong id="projDelGoalCount">0건</strong></li>
+      <li id="projDelLiIssue">문제 기록<strong id="projDelIssueCount">0건</strong></li>
+    </ul>
+    <p class="projdel-note">삭제한 뒤 잠시 동안 [되돌리기]로 되살릴 수 있어요.</p>
+    <div class="admin-err" id="projDelErr" role="alert"></div>
+    <div class="projdel-btn-row">
+      <button type="button" class="btn-quiet" id="projDelCancel">취소</button>
+      <button type="button" class="btn-danger" id="projDelConfirm">전체 삭제</button>
+    </div>
   </div>
 </div>
 
@@ -3099,7 +3139,6 @@ button, input, select, textarea {
       const pct = linked.length ? Math.round((done / linked.length) * 100) : (p.status === 'done' ? 100 : 0);
       const linkedIssues = (issues || []).filter(i => i.projId === p.id);
       const openIssueCount = linkedIssues.filter(i => issueStatusOf(i) !== 'done').length;
-      const isConf = pendingDel === p.id;
       const card = document.createElement('div');
       card.className = 'proj-card';
       card.innerHTML = `
@@ -3120,20 +3159,19 @@ button, input, select, textarea {
         </div>
         <div class="proj-foot">
           <span>할 일 ${done} / ${linked.length} (${pct}%)</span>
-          <div style="display:flex; gap:4px; align-items:center;">
-            <button type="button" class="cal-open-btn" aria-label="프로젝트 달력 열기">달력 열기</button>
-            <button type="button" class="del-btn edit-p" aria-label="수정">
+        </div>
+        <div class="proj-actions">
+          <button type="button" class="cal-open-btn sched-p" aria-label="${linked.length ? '일정표 편집' : '일정표 만들기'}">${linked.length ? '일정표 편집' : '일정표 만들기'}</button>
+          <button type="button" class="cal-open-btn proj-cal-btn" aria-label="프로젝트 달력 열기">달력 열기</button>
+          <button type="button" class="del-btn edit-p" aria-label="수정">
               <svg class="glyph glyph-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path><path d="m15 5 4 4"></path></svg>
-            </button>
-            <button type="button" class="del-btn del-p${isConf ? ' confirm' : ''}" aria-label="삭제">
-              ${isConf ? '삭제' : '<svg class="glyph glyph-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" x2="10" y1="11" y2="17"></line><line x1="14" x2="14" y1="11" y2="17"></line></svg>'}
-            </button>
-          </div>
+          </button>
+          <button type="button" class="del-btn proj-del-all del-p" aria-label="프로젝트 전체 삭제">전체 삭제</button>
         </div>
       `;
       card.querySelector('.edit-p').addEventListener('click', () => openProjectEditor(p));
       card.querySelector('.issue-add-p').addEventListener('click', () => openIssueModal(null, p.id));
-      card.querySelector('.cal-open-btn').addEventListener('click', () => {
+      card.querySelector('.proj-cal-btn').addEventListener('click', () => {
         calProjFilter = p.id;
         sessionStorage.setItem('vp:calProj', calProjFilter);
         const nowISO = todayISO();
@@ -3145,21 +3183,8 @@ button, input, select, textarea {
         pendingDel = null;
         render();
       });
-      card.querySelector('.del-p').addEventListener('click', () => {
-        if (pendingDel === p.id) {
-          askAdminPassword('프로젝트 삭제', `「${p.name}」 프로젝트를 삭제하려면 관리자 암호를 입력해 주세요.`, () => {
-            const tplLinked = (p.template === MFG_TPL_TAG) ? readAll('task:').filter(t => t.projId === p.id) : [];
-            localStorage.removeItem(p.id);
-            tplLinked.forEach(t => localStorage.removeItem(t.id));
-            pendingDel = null;
-            render();
-            showToast(tplLinked.length ? `프로젝트와 제작일정 ${tplLinked.length}단계를 삭제했어요` : '프로젝트를 삭제했어요');
-          });
-        } else {
-          pendingDel = p.id;
-          render();
-        }
-      });
+      card.querySelector('.sched-p').addEventListener('click', () => openSchedModal(p.id));
+      card.querySelector('.del-p').addEventListener('click', () => openProjDelModal(p.id));
       box.appendChild(card);
     });
   }
@@ -3337,6 +3362,8 @@ button, input, select, textarea {
     setSelectedColor('#2563EB');
     modalScopeTouched.proj = false;
     setScopePicker('pScopePick', 'pScope', defaultNewScope());
+    const schedBtnNew = document.getElementById('saveProjSchedBtn');
+    if (schedBtnNew) schedBtnNew.classList.remove('hidden');
     openSheet('projSheet');
   });
   document.querySelectorAll('#pSwatches .swatch').forEach(sw => {
@@ -3344,9 +3371,9 @@ button, input, select, textarea {
   });
   const customColorInput = document.getElementById('pCustomColor');
   if (customColorInput) customColorInput.addEventListener('input', () => setSelectedColor(customColorInput.value));
-  document.getElementById('saveProjBtn').addEventListener('click', () => {
+  function saveProjectFromForm() {
     const name = document.getElementById('pName').value.trim();
-    if (!name) { showToast('프로젝트 이름을 입력해 주세요'); return; }
+    if (!name) { showToast('프로젝트 이름을 입력해 주세요'); return null; }
     const id = editProjId || uid('proj');
     localStorage.setItem(id, JSON.stringify({
       id, name,
@@ -3357,9 +3384,24 @@ button, input, select, textarea {
       color: safeHex(selectedColor),
       memo: document.getElementById('pMemo').value.trim()
     }));
+    return id;
+  }
+  document.getElementById('saveProjBtn').addEventListener('click', () => {
+    const wasEdit = !!editProjId;
+    const id = saveProjectFromForm();
+    if (!id) return;
     closeSheet('projSheet');
     render();
-    showToast(editProjId ? '프로젝트를 수정했어요' : '프로젝트를 추가했어요');
+    showToast(wasEdit ? '프로젝트를 수정했어요' : '프로젝트를 추가했어요');
+  });
+  const saveProjSchedBtn = document.getElementById('saveProjSchedBtn');
+  if (saveProjSchedBtn) saveProjSchedBtn.addEventListener('click', () => {
+    if (editProjId) return;
+    const id = saveProjectFromForm();
+    if (!id) return;
+    closeSheet('projSheet');
+    render();
+    openSchedModal(id);
   });
 
   // Goal modals
@@ -4307,6 +4349,8 @@ button, input, select, textarea {
     setSelectedColor(p.color || '#2563EB');
     modalScopeTouched.proj = true;
     setScopePicker('pScopePick', 'pScope', effectiveScope(p, null));
+    const schedBtnEdit = document.getElementById('saveProjSchedBtn');
+    if (schedBtnEdit) schedBtnEdit.classList.add('hidden');
     openSheet('projSheet');
   }
 
@@ -4412,7 +4456,6 @@ button, input, select, textarea {
     const pct = linked.length ? Math.round((done / linked.length) * 100) : (p.status === 'done' ? 100 : 0);
     const linkedIssues = issues.filter(i => i.projId === p.id);
     const openIssues = linkedIssues.filter(i => issueStatusOf(i) !== 'done').length;
-    const isConf = pendingDel === p.id;
     const card = document.createElement('div');
     card.className = 'proj-card';
     card.innerHTML = `
@@ -4433,29 +4476,17 @@ button, input, select, textarea {
       </div>
       <div class="proj-foot">
         <span>할 일 ${done} / ${linked.length} (${pct}%)</span>
-        <div style="display:flex; gap:4px; align-items:center;">
-          <button type="button" class="del-btn edit-p" aria-label="수정">${ICON_PENCIL}</button>
-          <button type="button" class="del-btn del-p${isConf ? ' confirm' : ''}" aria-label="삭제">${isConf ? '삭제' : ICON_TRASH}</button>
-        </div>
+      </div>
+      <div class="proj-actions">
+        <button type="button" class="cal-open-btn sched-p" aria-label="${linked.length ? '일정표 편집' : '일정표 만들기'}">${linked.length ? '일정표 편집' : '일정표 만들기'}</button>
+        <button type="button" class="del-btn edit-p" aria-label="수정">${ICON_PENCIL}</button>
+        <button type="button" class="del-btn proj-del-all del-p" aria-label="프로젝트 전체 삭제">전체 삭제</button>
       </div>
     `;
     card.querySelector('.edit-p').addEventListener('click', () => openProjectEditor(p));
     card.querySelector('.issue-add-p').addEventListener('click', () => openIssueModal(null, p.id));
-    card.querySelector('.del-p').addEventListener('click', () => {
-      if (pendingDel === p.id) {
-        askAdminPassword('프로젝트 삭제', `「${p.name}」 프로젝트를 삭제하려면 관리자 암호를 입력해 주세요.`, () => {
-          const tplLinked = (p.template === MFG_TPL_TAG) ? readAll('task:').filter(t => t.projId === p.id) : [];
-          localStorage.removeItem(p.id);
-          tplLinked.forEach(t => localStorage.removeItem(t.id));
-          pendingDel = null;
-          render();
-          showToast(tplLinked.length ? `프로젝트와 제작일정 ${tplLinked.length}단계를 삭제했어요` : '프로젝트를 삭제했어요');
-        });
-      } else {
-        pendingDel = p.id;
-        render();
-      }
-    });
+    card.querySelector('.sched-p').addEventListener('click', () => openSchedModal(p.id));
+    card.querySelector('.del-p').addEventListener('click', () => openProjDelModal(p.id));
     return card;
   }
 
@@ -4843,22 +4874,12 @@ button, input, select, textarea {
     });
   });
 
-  // ---------- 🏭 v15: 제작일정 직접 입력형 ----------
+  // ---------- 🗓 v16: 프로젝트 안 일정표 만들기 · 편집 ----------
   const MFG_PRESET_KEY = 'cfg:mfgTpl';
-  let tplUndo = null;
+  let schedProjId = null;
   let tplRows = [];
+  let schedUndo = null;
 
-  function suggestedTplName() {
-    const names = readAll('proj:').map(p => String(p.name || ''));
-    let n = 1;
-    while (names.indexOf(`제작일정 · 장비 #${n}`) !== -1) n += 1;
-    return `장비 #${n}`;
-  }
-  function tplProjectNameOf(raw) {
-    const v = String(raw || '').trim();
-    if (!v) return '';
-    return /^제작일정/.test(v) ? v : `제작일정 · ${v}`;
-  }
   function tplStartISO() {
     const el = document.getElementById('tplStart');
     const v = String((el && el.value) || '').trim();
@@ -4896,7 +4917,7 @@ button, input, select, textarea {
     if (!tplRows.length) {
       box.innerHTML = '<p class="tpl-empty-note">아직 공정이 없어요. 「＋ 공정 추가」를 눌러 공정을 넣어 주세요.</p>';
     } else {
-      box.innerHTML = tplRows.map((row, idx) => `<div class="tpl-row-edit" data-idx="${idx}">
+      box.innerHTML = tplRows.map((row, idx) => `<div class="tpl-row-edit${row.done ? ' is-done' : ''}" data-idx="${idx}" data-done="${row.done ? '1' : '0'}" data-task="${row.taskId ? escapeHtml(row.taskId) : ''}">
         <input class="input tpl-in-name" type="text" maxlength="60" placeholder="공정 이름" aria-label="공정 ${idx + 1} 이름" value="${escapeHtml(row.name)}" autocomplete="off">
         <input class="input tpl-in-d" type="number" inputmode="numeric" min="0" step="1" placeholder="0" aria-label="공정 ${idx + 1} D+일수" value="${escapeHtml(row.d)}">
         <span class="tpl-calc-date" aria-label="공정 ${idx + 1} 계산 날짜">-</span>
@@ -4909,7 +4930,7 @@ button, input, select, textarea {
   }
   function addTplRow(row, focus) {
     const r = row || {};
-    tplRows.push({ name: String(r.name || ''), d: (r.d === undefined || r.d === null || r.d === '') ? '0' : String(r.d) });
+    tplRows.push({ taskId: r.taskId || null, done: !!r.done, name: String(r.name || ''), d: (r.d === undefined || r.d === null || r.d === '') ? '0' : String(r.d) });
     renderTplRows();
     if (focus) {
       const els = document.querySelectorAll('#tplRows .tpl-row-edit .tpl-in-name');
@@ -4921,13 +4942,18 @@ button, input, select, textarea {
     const steps = [];
     for (let i = 0; i < tplRows.length; i++) {
       const name = String(tplRows[i].name || '').trim();
-      if (!name) continue;
+      if (!name) {
+        if (tplRows[i].taskId) {
+          return { error: '기존 공정 이름이 비어 있어요. 이름을 넣거나 ✕ 버튼으로 삭제해 주세요.', steps: [] };
+        }
+        continue;
+      }
       const rawD = String(tplRows[i].d == null ? '' : tplRows[i].d).trim();
       const n = rawD === '' ? 0 : Number(rawD);
       if (!Number.isInteger(n) || n < 0) {
         return { error: `「${name}」의 D+일수를 0 이상의 숫자로 넣어 주세요.`, steps: [] };
       }
-      steps.push({ name, d: n });
+      steps.push({ taskId: tplRows[i].taskId || null, name, d: n });
     }
     return { error: '', steps };
   }
@@ -4949,7 +4975,7 @@ button, input, select, textarea {
     if (res.error) { err.textContent = res.error; return; }
     if (!res.steps.length) { err.textContent = '저장할 공정을 1개 이상 입력해 주세요. 공정 이름을 먼저 넣어 주세요.'; return; }
     try {
-      localStorage.setItem(MFG_PRESET_KEY, JSON.stringify({ version: 1, rows: res.steps }));
+      localStorage.setItem(MFG_PRESET_KEY, JSON.stringify({ version: 1, rows: res.steps.map(s => ({ name: s.name, d: s.d })) }));
     } catch (_) { err.textContent = '템플릿을 저장하지 못했어요.'; return; }
     tplSetNote(`내 템플릿으로 저장했어요 (공정 ${res.steps.length}개)`);
   }
@@ -4958,7 +4984,7 @@ button, input, select, textarea {
     err.textContent = '';
     const rows = readTplPreset();
     if (!rows) { tplSetNote('저장된 내 템플릿이 없어요. 지금 입력한 공정을 「내 템플릿으로 저장」으로 보관해 보세요.', 'warn'); return; }
-    tplRows = rows.map(r => ({ name: r.name, d: String(r.d) }));
+    tplRows = rows.map(r => ({ taskId: null, done: false, name: r.name, d: String(r.d) }));
     renderTplRows();
     tplSetNote(`내 템플릿 ${rows.length}개 공정을 불러왔어요`);
   }
@@ -4992,80 +5018,133 @@ button, input, select, textarea {
       return;
     }
     if (tplRows.every(r => !String(r.name || '').trim())) tplRows = [];
-    parsed.forEach(p => tplRows.push({ name: p.name, d: p.d }));
+    parsed.forEach(p => tplRows.push({ taskId: null, done: false, name: p.name, d: p.d }));
     renderTplRows();
     box.value = '';
     tplSetNote(`붙여넣은 ${parsed.length}개 공정을 추가했어요`);
   }
-  function openTplModal() {
-    document.getElementById('tplName').value = suggestedTplName();
-    document.getElementById('tplStart').value = todayISO();
+  function openSchedModal(projId) {
+    let proj = null;
+    try { proj = JSON.parse(localStorage.getItem(projId) || 'null'); } catch (_) { proj = null; }
+    if (!proj) { showToast('프로젝트를 찾지 못했어요'); return; }
+    schedProjId = projId;
+    const linked = readAll('task:').filter(t => t.projId === projId);
+    const hasSteps = linked.length > 0;
+    document.getElementById('tplSheetTitle').textContent = hasSteps ? '일정표 편집' : '일정표 만들기';
+    document.getElementById('tplSaveBtn').textContent = hasSteps ? '변경 저장' : '일정표 저장';
+    const pStart = /^\d{4}-\d{2}-\d{2}$/.test(proj.start || '') ? proj.start : todayISO();
+    document.getElementById('tplStart').value = pStart;
     document.getElementById('tplErr').textContent = '';
     tplSetNote('');
-    document.getElementById('tplForceBtn').classList.add('hidden');
+    const info = document.getElementById('tplProjLine');
+    if (info) info.innerHTML = `<span>프로젝트</span>${escapeHtml(proj.name || '')}`;
     const pasteBox = document.getElementById('tplPasteBox');
     if (pasteBox) pasteBox.value = '';
     const pw = document.getElementById('tplPasteWrap');
     if (pw) pw.open = false;
-    tplRows = [{ name: '', d: '0' }];
+    if (linked.length) {
+      const stepOf = t => {
+        if (Number.isInteger(t.dplus) && t.dplus >= 0) return t.dplus;
+        const diff = daysBetweenISO(pStart, t.date);
+        return (diff === null || diff < 0) ? 0 : diff;
+      };
+      linked.sort((a, b) => stepOf(a) - stepOf(b) || String(a.date || '').localeCompare(String(b.date || '')) || String(a.id).localeCompare(String(b.id)));
+      tplRows = linked.map(t => ({ taskId: t.id, done: !!t.done, name: String(t.title || ''), d: String(stepOf(t)) }));
+    } else {
+      tplRows = [{ taskId: null, done: false, name: '', d: '0' }];
+    }
     renderTplRows();
     openSheet('tplSheet');
-    setTimeout(() => { try { document.getElementById('tplName').select(); } catch (_) {} }, 80);
+    setTimeout(() => { try { document.getElementById('tplStart').focus(); } catch (_) {} }, 80);
   }
-  function createTplSchedule(force) {
+  function saveSchedModal() {
     const err = document.getElementById('tplErr');
     err.textContent = '';
-    const nameRaw = document.getElementById('tplName').value.trim();
+    const projId = schedProjId;
+    let proj = null;
+    try { proj = JSON.parse(localStorage.getItem(projId) || 'null'); } catch (_) { proj = null; }
+    if (!proj) { err.textContent = '프로젝트를 찾지 못했어요. 창을 닫고 다시 열어 주세요.'; return; }
     const start = document.getElementById('tplStart').value || '';
-    if (!nameRaw) { err.textContent = '호기 이름을 입력해 주세요. 예: 장비 #1'; document.getElementById('tplName').focus(); return; }
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(start) || isNaN(parseISO(start).getTime())) { err.textContent = '시작일을 선택해 주세요.'; document.getElementById('tplStart').focus(); return; }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(start) || isNaN(parseISO(start).getTime())) {
+      err.textContent = '시작일을 선택해 주세요.';
+      document.getElementById('tplStart').focus();
+      return;
+    }
     const res = collectTplSteps();
     if (res.error) { err.textContent = res.error; return; }
     const steps = res.steps;
-    if (!steps.length) { err.textContent = '공정 이름을 1개 이상 입력해 주세요. 「＋ 공정 추가」나 「한 줄씩 붙여넣기」로 넣을 수 있어요.'; document.getElementById('tplAddRowBtn').focus(); return; }
-    const projName = tplProjectNameOf(nameRaw);
-    const dup = readAll('proj:').some(p => p.name === projName);
-    if (dup && !force) {
-      err.textContent = `「${projName}」 프로젝트가 이미 있어요. 같은 일정을 한 번 더 만들려면 아래 「같은 이름으로 그래도 추가」를 눌러 주세요.`;
-      document.getElementById('tplForceBtn').classList.remove('hidden');
-      return;
-    }
-    const projId = uid('proj');
+    const existing = readAll('task:').filter(t => t.projId === projId);
+    const existingById = Object.fromEntries(existing.map(t => [t.id, t]));
+    const keptIds = {};
+    steps.forEach(s => { if (s.taskId) keptIds[s.taskId] = true; });
+    const removedIds = existing.filter(t => !keptIds[t.id]).map(t => t.id);
     const maxD = steps.reduce((m, s) => Math.max(m, s.d), 0);
-    const endISO = addDaysISO(start, maxD);
-    localStorage.setItem(projId, JSON.stringify({
-      id: projId, scope: 'work', name: projName, start, end: endISO, status: 'active',
-      color: '#0D9488', memo: `제작일정 직접 입력 (${steps.length}단계)`, template: MFG_TPL_TAG, templateVersion: 2
-    }));
-    const createdTaskIds = [];
+    const snapshot = {
+      projId,
+      projRaw: localStorage.getItem(projId),
+      tasksRaw: existing.map(t => [t.id, localStorage.getItem(t.id)])
+    };
+    // 프로젝트 갱신 (기간 = 시작일 ~ 시작일+가장 큰 D+)
+    proj.start = start;
+    proj.end = addDaysISO(start, maxD);
+    proj.template = MFG_TPL_TAG;
+    proj.templateVersion = 2;
+    if (/^(제작일정 직접 입력|일정표) \(\d+단계\)$/.test(String(proj.memo || ''))) proj.memo = `일정표 (${steps.length}단계)`;
+    localStorage.setItem(projId, JSON.stringify(proj));
+    // 삭제된 공정(할 일) 제거
+    removedIds.forEach(id => localStorage.removeItem(id));
+    // 기존 공정 갱신(done 보존) + 새 공정 추가
     const idBase = projId.slice('proj:'.length);
-    steps.forEach((st, idx) => {
-      const tid = `task:${idBase}-s${pad(idx + 1)}`;
-      localStorage.setItem(tid, JSON.stringify({
-        id: tid, scope: 'work', title: st.name, date: addDaysISO(start, st.d), prio: 'mid',
-        projId, done: false, template: MFG_TPL_TAG, dplus: st.d
-      }));
-      createdTaskIds.push(tid);
+    let nextSeq = 0;
+    existing.forEach(t => {
+      const m = /-s(\d+)$/.exec(String(t.id || ''));
+      if (m) nextSeq = Math.max(nextSeq, parseInt(m[1], 10));
     });
-    tplUndo = { projId, taskIds: createdTaskIds, projName };
-    selectedDate = start;
-    sessionStorage.setItem('vp:date', selectedDate);
+    const projScope = effectiveScope(proj, null);
+    let created = 0, updated = 0;
+    steps.forEach(st => {
+      const dateISO = addDaysISO(start, st.d);
+      if (st.taskId && existingById[st.taskId]) {
+        const t = existingById[st.taskId];
+        t.title = st.name;
+        t.date = dateISO;
+        t.dplus = st.d;
+        t.template = MFG_TPL_TAG;
+        localStorage.setItem(t.id, JSON.stringify(t));
+        updated += 1;
+      } else {
+        let tid = '';
+        do { nextSeq += 1; tid = `task:${idBase}-s${pad(nextSeq)}`; } while (localStorage.getItem(tid));
+        localStorage.setItem(tid, JSON.stringify({
+          id: tid, scope: projScope, title: st.name, date: dateISO, prio: 'mid',
+          projId, done: false, template: MFG_TPL_TAG, dplus: st.d
+        }));
+        created += 1;
+      }
+    });
+    schedUndo = snapshot;
     closeSheet('tplSheet');
     render();
-    showToastAction(`제작일정 ${steps.length}단계를 만들었어요`, '되돌리기', () => {
-      if (!tplUndo) return;
-      const undo = tplUndo;
-      tplUndo = null;
-      if (localStorage.getItem(undo.projId)) localStorage.removeItem(undo.projId);
-      undo.taskIds.forEach(id => { if (localStorage.getItem(id)) localStorage.removeItem(id); });
+    const bits = [];
+    if (created) bits.push(`공정 ${created}개 추가`);
+    if (removedIds.length) bits.push(`공정 ${removedIds.length}개 삭제`);
+    if (updated) bits.push(`공정 ${updated}개 수정`);
+    showToastAction(`일정표를 저장했어요${bits.length ? ' (' + bits.join(' · ') + ')' : ''}`, '되돌리기', () => {
+      const snap = schedUndo;
+      if (!snap) return;
+      schedUndo = null;
+      const snapIds = {};
+      let oldTasks = [];
+      snap.tasksRaw.forEach(pair => { try { oldTasks.push(JSON.parse(pair[1])); } catch (_) {} });
+      oldTasks.forEach(t => { snapIds[t.id] = true; });
+      readAll('task:').filter(t => t.projId === snap.projId && !snapIds[t.id]).forEach(t => localStorage.removeItem(t.id));
+      if (snap.projRaw != null) localStorage.setItem(snap.projId, snap.projRaw);
+      snap.tasksRaw.forEach(pair => { if (pair[1] != null) localStorage.setItem(pair[0], pair[1]); });
       render();
-      showToast('제작일정을 되돌렸어요');
+      showToast('일정표 저장을 되돌렸어요');
     });
   }
   (function bindTplUi() {
-    const openBtn = document.getElementById('openTplModal');
-    if (openBtn) openBtn.addEventListener('click', openTplModal);
-
     const rowsBox = document.getElementById('tplRows');
     if (rowsBox) {
       rowsBox.addEventListener('input', e => {
@@ -5078,7 +5157,6 @@ button, input, select, textarea {
         else if (e.target.classList.contains('tpl-in-d')) row.d = e.target.value;
         updateTplRowDates();
         document.getElementById('tplErr').textContent = '';
-        document.getElementById('tplForceBtn').classList.add('hidden');
       });
       rowsBox.addEventListener('click', e => {
         const del = e.target.closest('.tpl-row-del');
@@ -5089,7 +5167,6 @@ button, input, select, textarea {
         if (idx >= 0 && idx < tplRows.length) tplRows.splice(idx, 1);
         renderTplRows();
         document.getElementById('tplErr').textContent = '';
-        document.getElementById('tplForceBtn').classList.add('hidden');
       });
     }
     const addBtn = document.getElementById('tplAddRowBtn');
@@ -5100,26 +5177,76 @@ button, input, select, textarea {
     if (storeBtn) storeBtn.addEventListener('click', storeTplPreset);
     const loadBtn = document.getElementById('tplLoadBtn');
     if (loadBtn) loadBtn.addEventListener('click', loadTplPreset);
-
-    const nameEl = document.getElementById('tplName');
-    if (nameEl) nameEl.addEventListener('input', () => {
-      document.getElementById('tplErr').textContent = '';
-      document.getElementById('tplForceBtn').classList.add('hidden');
-    });
     const startEl = document.getElementById('tplStart');
     if (startEl) {
       const onStart = () => {
         updateTplRowDates();
         document.getElementById('tplErr').textContent = '';
-        document.getElementById('tplForceBtn').classList.add('hidden');
       };
       startEl.addEventListener('input', onStart);
       startEl.addEventListener('change', onStart);
     }
     const saveEl = document.getElementById('tplSaveBtn');
-    if (saveEl) saveEl.addEventListener('click', () => createTplSchedule(false));
-    const forceEl = document.getElementById('tplForceBtn');
-    if (forceEl) forceEl.addEventListener('click', () => createTplSchedule(true));
+    if (saveEl) saveEl.addEventListener('click', saveSchedModal);
+  })();
+
+  // ---------- 🗑 v16: 프로젝트 전체 삭제 확인 모달 ----------
+  let projDelTarget = null;
+  function openProjDelModal(projId) {
+    let p = null;
+    try { p = JSON.parse(localStorage.getItem(projId) || 'null'); } catch (_) { p = null; }
+    if (!p) { showToast('프로젝트를 찾지 못했어요'); return; }
+    projDelTarget = projId;
+    const tasks = readAll('task:').filter(t => t.projId === projId);
+    const goals = readAll('goal:').filter(g => g.projId === projId);
+    const issues = readAll('issue:').filter(i => i.projId === projId);
+    document.getElementById('projDelName').textContent = p.name || '';
+    document.getElementById('projDelTaskCount').textContent = `${tasks.length}건`;
+    document.getElementById('projDelGoalCount').textContent = `${goals.length}건`;
+    document.getElementById('projDelIssueCount').textContent = `${issues.length}건`;
+    ['projDelLiTask', 'projDelLiGoal', 'projDelLiIssue'].forEach((id, k) => {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle('has', [tasks.length, goals.length, issues.length][k] > 0);
+    });
+    document.getElementById('projDelErr').textContent = '';
+    openSheet('projDelSheet');
+  }
+  function confirmProjDelModal() {
+    const projId = projDelTarget;
+    if (!projId) return;
+    const raw = localStorage.getItem(projId);
+    if (!raw) { closeSheet('projDelSheet'); projDelTarget = null; return; }
+    let p = null;
+    try { p = JSON.parse(raw); } catch (_) { p = null; }
+    if (!p) { closeSheet('projDelSheet'); projDelTarget = null; return; }
+    const doDelete = () => {
+      const snapTasks = readAll('task:').filter(t => t.projId === projId).map(t => [t.id, localStorage.getItem(t.id)]);
+      const snapGoals = readAll('goal:').filter(g => g.projId === projId).map(g => [g.id, localStorage.getItem(g.id)]);
+      const snapIssues = readAll('issue:').filter(i => i.projId === projId).map(i => [i.id, localStorage.getItem(i.id)]);
+      localStorage.removeItem(projId);
+      snapTasks.concat(snapGoals, snapIssues).forEach(pair => localStorage.removeItem(pair[0]));
+      projDelTarget = null;
+      closeSheet('projDelSheet');
+      render();
+      const total = snapTasks.length + snapGoals.length + snapIssues.length;
+      showToastAction(total ? `「${p.name}」 프로젝트와 연결 ${total}건을 삭제했어요` : `「${p.name}」 프로젝트를 삭제했어요`, '되돌리기', () => {
+        localStorage.setItem(projId, raw);
+        snapTasks.concat(snapGoals, snapIssues).forEach(pair => { if (pair[1] != null) localStorage.setItem(pair[0], pair[1]); });
+        render();
+        showToast('프로젝트 삭제를 되돌렸어요');
+      }, 8000);
+    };
+    if (isAdminLocked()) {
+      askAdminPassword('프로젝트 전체 삭제', `「${p.name}」 프로젝트와 연결된 항목을 모두 삭제하려면 관리자 암호를 입력해 주세요.`, doDelete);
+    } else {
+      doDelete();
+    }
+  }
+  (function bindProjDelUi() {
+    const cancelBtn = document.getElementById('projDelCancel');
+    if (cancelBtn) cancelBtn.addEventListener('click', () => { projDelTarget = null; closeSheet('projDelSheet'); });
+    const okBtn = document.getElementById('projDelConfirm');
+    if (okBtn) okBtn.addEventListener('click', confirmProjDelModal);
   })();
 
   // ---------- 📅 v15: 대한민국 공휴일 · 임시공휴일 ----------
