@@ -539,6 +539,7 @@ button, input, select, textarea {
 }
 .cal-cell {
   min-height: 46px;
+  padding: 0;
   border-radius: 12px;
   display: flex;
   flex-direction: column;
@@ -1278,13 +1279,36 @@ button, input, select, textarea {
 /* ---- v14: 제작일정 템플릿 · 부적합(이슈) 확장 ---- */
 .topbar { flex-wrap: wrap; row-gap: 8px; }
 .top-actions { flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
-.tpl-hint { margin: 0 0 14px; font-size: 12.5px; line-height: 1.55; color: var(--quiet); }
-.tpl-preview { margin: 2px 0 12px; padding: 10px 12px; background: var(--fill); border-radius: var(--radius-part); display: flex; flex-direction: column; gap: 4px; max-height: 196px; overflow-y: auto; }
-.tpl-preview-head { font-size: 11.5px; font-weight: 700; color: var(--quiet); margin-bottom: 2px; }
-.tpl-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; line-height: 1.45; }
-.tpl-row-name { min-width: 0; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tpl-row-date { flex-shrink: 0; color: var(--quiet); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.tpl-row-d { margin-left: 5px; font-size: 10.5px; font-weight: 700; color: var(--faint); }
+/* ---- v15: 제작일정 직접 입력형 ---- */
+#tplSheet .sheet { padding-left: 16px; padding-right: 16px; }
+.tpl-hint { margin: 0 0 12px; font-size: 12.5px; line-height: 1.55; color: var(--quiet); }
+.tpl-list-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 2px 0 6px; }
+.tpl-list-title { font-size: 13px; font-weight: 700; color: var(--text); }
+.tpl-list-count { font-size: 11.5px; font-weight: 600; color: var(--quiet); font-variant-numeric: tabular-nums; }
+.tpl-cols-head, .tpl-row-edit { display: grid; grid-template-columns: minmax(0, 1fr) 52px 72px 44px; gap: 5px; align-items: center; }
+.tpl-cols-head { margin-bottom: 4px; font-size: 10.5px; font-weight: 700; color: var(--faint); text-align: center; }
+.tpl-cols-head span:first-child { text-align: left; padding-left: 4px; }
+.tpl-rows { display: flex; flex-direction: column; gap: 6px; }
+.tpl-row-edit .input { min-height: 44px; padding: 0 8px; font-size: 13.5px; }
+.tpl-row-edit .tpl-in-d { padding: 0 2px; text-align: center; font-variant-numeric: tabular-nums; }
+.tpl-calc-date { min-width: 0; font-size: 11px; font-weight: 600; color: var(--quiet); font-variant-numeric: tabular-nums; letter-spacing: -0.03em; text-align: center; white-space: nowrap; overflow: hidden; }
+.tpl-calc-date[data-tone="err"] { color: var(--red); font-size: 10px; letter-spacing: -0.04em; }
+.tpl-row-del { width: 44px; height: 44px; min-width: 44px; min-height: 44px; background: var(--fill); color: var(--quiet); }
+.tpl-empty-note { margin: 0; padding: 12px; border-radius: var(--radius-part); background: var(--fill); font-size: 12.5px; color: var(--quiet); text-align: center; }
+.tpl-add-btn { margin-top: 8px; }
+.tpl-paste-wrap { margin-top: 10px; border-radius: var(--radius-part); background: var(--fill); padding: 0 12px; }
+.tpl-paste-wrap summary { min-height: 44px; display: flex; align-items: center; font-size: 13px; font-weight: 600; color: var(--text); cursor: pointer; list-style: none; }
+.tpl-paste-wrap summary::-webkit-details-marker { display: none; }
+.tpl-paste-wrap summary::before { content: '＋'; margin-right: 6px; color: var(--quiet); font-weight: 700; }
+.tpl-paste-wrap[open] summary::before { content: '－'; }
+.tpl-paste-hint { margin: 0 0 8px; font-size: 12px; line-height: 1.5; color: var(--quiet); }
+.tpl-paste-wrap .textarea { background: var(--card); font-size: 13px; }
+.tpl-paste-wrap .btn-quiet { margin: 8px 0 12px; background: var(--card); }
+.tpl-preset-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.tpl-preset-row .btn-quiet { min-height: 44px; font-size: 13px; }
+.tpl-note { margin: 8px 0 0; font-size: 12px; font-weight: 600; color: var(--green); line-height: 1.45; }
+.tpl-note:empty { display: none; }
+.tpl-note[data-tone="warn"] { color: var(--amber); }
 .issue-meta { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
 .issue-tag { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--card); color: var(--quiet); white-space: nowrap; }
 .issue-delay { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--amber-soft); color: var(--amber); white-space: nowrap; }
@@ -1297,6 +1321,34 @@ button, input, select, textarea {
 .toast.has-action { display: inline-flex; align-items: center; gap: 10px; border-radius: 20px; max-width: calc(100vw - 24px); text-align: left; }
 .toast-btn { pointer-events: auto; flex-shrink: 0; min-height: 32px; padding: 0 12px; border-radius: 999px; background: rgb(255 255 255 / .22); color: var(--on-key); font-size: 12.5px; font-weight: 700; cursor: pointer; }
 .toast-btn:active { transform: scale(.96); }
+
+/* ---- v15: 달력 요일 색 · 공휴일 ---- */
+:root { --hol-red: #DC2626; --hol-blue: #2563EB; }
+@media (prefers-color-scheme: dark) {
+  :root { --hol-red: #FF7575; --hol-blue: #60A5FA; }
+}
+.dow.sun { color: var(--hol-red); }
+.dow.sat { color: var(--hol-blue); }
+.cal-hol-name { display: block; width: 100%; margin: 0; min-width: 0; padding: 0; font-size: 8px; font-weight: 700; line-height: 1.15; letter-spacing: -0.05em; color: var(--hol-red); text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cal-cell.sun .cal-day-num, .cal-cell.holiday .cal-day-num { color: var(--hol-red); }
+.cal-cell.sat .cal-day-num { color: var(--hol-blue); }
+.cal-cell.selected .cal-day-num, .cal-cell.selected .cal-hol-name { color: var(--on-key); }
+.hol-banner { margin: 0 0 10px; padding: 9px 12px; border-radius: var(--radius-part); background: var(--red-soft); color: var(--hol-red); font-size: 13px; font-weight: 700; line-height: 1.45; }
+.hol-red { color: var(--hol-red); }
+.hol-blue { color: var(--hol-blue); }
+.period-actions { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.hol-add-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.hol-sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 14px 0 6px; }
+.hol-sec-title { font-size: 13px; font-weight: 700; color: var(--text); }
+.hol-sec-count { font-size: 11.5px; font-weight: 600; color: var(--quiet); }
+.hol-list { display: flex; flex-direction: column; gap: 6px; }
+.hol-item { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 10px; border-radius: var(--radius-part); background: var(--fill); font-size: 12.5px; }
+.hol-item-date { flex-shrink: 0; font-weight: 700; color: var(--quiet); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hol-item-name { min-width: 0; flex: 1; color: var(--text); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hol-item.custom .hol-item-name { color: var(--hol-red); }
+.hol-item-del { flex-shrink: 0; width: 44px; height: 44px; min-width: 44px; min-height: 44px; border-radius: 999px; background: var(--card); color: var(--quiet); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.hol-item-del:active { transform: scale(.94); }
+.hol-empty { margin: 0; padding: 10px 12px; border-radius: var(--radius-part); background: var(--fill); font-size: 12.5px; color: var(--quiet); text-align: center; }
 </style>
 <!-- PWA -->
 <link rel="manifest" href="manifest.json">
@@ -1323,7 +1375,7 @@ button, input, select, textarea {
       </button>
       <button type="button" class="pill-btn soft" id="openTplModal">
         <svg class="glyph glyph-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
-        제작일정 템플릿
+        제작일정 만들기
       </button>
     </div>
   </header>
@@ -1407,6 +1459,7 @@ button, input, select, textarea {
         </div>
         <button type="button" class="today-btn" id="goToday">오늘</button>
       </div>
+      <div class="hol-banner hidden" id="dayHoliday" aria-live="polite"></div>
       <div class="quick-add" id="quickAdd">
         <div class="quick-add-row">
           <input id="quickTitle" class="quick-input" type="text" maxlength="80" placeholder="오늘 할 일 입력..." aria-label="할 일 내용" autocomplete="off" enterkeyhint="done">
@@ -1440,7 +1493,10 @@ button, input, select, textarea {
             <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
           </button>
         </div>
-        <button type="button" class="today-btn" id="calTodayBtn">오늘</button>
+        <div class="period-actions">
+          <button type="button" class="today-btn" id="openHolidayModal">공휴일</button>
+          <button type="button" class="today-btn" id="calTodayBtn">오늘</button>
+        </div>
       </div>
 
       <div class="cal-projects" id="calProjChips" role="group" aria-label="프로젝트별 달력 선택"></div>
@@ -1463,8 +1519,8 @@ button, input, select, textarea {
       <div class="cal-period-wrap hidden" id="calPeriodWrap" aria-label="프로젝트 일정 요약"></div>
 
       <div class="dow-row">
-        <div class="dow">일</div><div class="dow">월</div><div class="dow">화</div>
-        <div class="dow">수</div><div class="dow">목</div><div class="dow">금</div><div class="dow">토</div>
+        <div class="dow sun">일</div><div class="dow">월</div><div class="dow">화</div>
+        <div class="dow">수</div><div class="dow">목</div><div class="dow">금</div><div class="dow sat">토</div>
       </div>
       <div class="cal-grid" id="calGridCal"></div>
       <div class="cal-sched-breakdown hidden" id="calProjBreakdown" aria-label="프로젝트 별 일정"></div>
@@ -1474,6 +1530,7 @@ button, input, select, textarea {
           <strong id="calDayLabel">12월 29일 (화)</strong>
           <span class="cal-day-count" id="calDayCount">0건</span>
         </div>
+        <div class="hol-banner hidden" id="calDayHoliday" aria-live="polite"></div>
         <div class="quick-add">
           <div class="quick-add-row">
             <input id="calQuickTitle" class="quick-input" type="text" maxlength="80" placeholder="오늘 할 일 입력..." aria-label="할 일 내용" autocomplete="off" enterkeyhint="done">
@@ -1512,8 +1569,8 @@ button, input, select, textarea {
         <button type="button" class="pill-btn soft" id="openGoalMonth">+ 월 목표</button>
       </div>
       <div class="dow-row">
-        <div class="dow">일</div><div class="dow">월</div><div class="dow">화</div>
-        <div class="dow">수</div><div class="dow">목</div><div class="dow">금</div><div class="dow">토</div>
+        <div class="dow sun">일</div><div class="dow">월</div><div class="dow">화</div>
+        <div class="dow">수</div><div class="dow">목</div><div class="dow">금</div><div class="dow sat">토</div>
       </div>
       <div class="cal-grid" id="calGrid"></div>
       <div style="margin-top:16px;">
@@ -1909,16 +1966,16 @@ button, input, select, textarea {
   </div>
 </div>
 
-<!-- Manufacture Schedule Template Modal -->
+<!-- Manufacture Schedule Modal (v15: 직접 입력형) -->
 <div class="sheet-backdrop" id="tplSheet" role="dialog" aria-modal="true" aria-labelledby="tplSheetTitle">
   <div class="sheet">
     <div class="sheet-head">
-      <h2 id="tplSheetTitle">제작일정 템플릿</h2>
+      <h2 id="tplSheetTitle">제작일정 만들기</h2>
       <button type="button" class="icon-btn" data-close="tplSheet" aria-label="닫기">
         <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
       </button>
     </div>
-    <p class="tpl-hint">표준 제작일정 16단계를 <strong>[회사]</strong> 프로젝트로 한 번에 만들어요. 시작일만 고르면 36일 일정이 자동으로 계산돼요.</p>
+    <p class="tpl-hint">공정 이름과 <strong>D+일수</strong>를 직접 입력하면 <strong>[회사]</strong> 프로젝트로 만들어요. 시작일을 바꾸면 오른쪽 날짜가 바로 다시 계산돼요.</p>
     <div class="field">
       <label for="tplName">호기 / 프로젝트 이름</label>
       <input id="tplName" class="input" type="text" maxlength="40" placeholder="예: 장비 #1" autocomplete="off">
@@ -1927,10 +1984,61 @@ button, input, select, textarea {
       <label for="tplStart">시작일 (D+0)</label>
       <input id="tplStart" class="input" type="date">
     </div>
-    <div class="tpl-preview" id="tplPreview" aria-label="생성될 16단계 일정 미리보기"></div>
+    <div class="tpl-list-head">
+      <span class="tpl-list-title">공정 직접 입력</span>
+      <span class="tpl-list-count" id="tplRowCount">0개</span>
+    </div>
+    <div class="tpl-cols-head" aria-hidden="true"><span>공정 이름</span><span>D+일수</span><span>날짜</span><span></span></div>
+    <div class="tpl-rows" id="tplRows"></div>
+    <button type="button" class="btn-quiet tpl-add-btn" id="tplAddRowBtn">＋ 공정 추가</button>
+    <details class="tpl-paste-wrap" id="tplPasteWrap">
+      <summary>한 줄씩 붙여넣기</summary>
+      <p class="tpl-paste-hint">엑셀에서 공정명을 복사해 붙여넣고 눌러 주세요. 한 줄에 「공정명」만 넣거나 「공정명, 3」·「공정명 D+3」처럼 D+일수도 함께 넣을 수 있어요.</p>
+      <textarea id="tplPasteBox" class="textarea" rows="4" placeholder="조립, 0&#10;배선, 3&#10;시운전, 7" aria-label="공정 한 줄씩 붙여넣기"></textarea>
+      <button type="button" class="btn-quiet" id="tplPasteBtn">붙여넣은 줄을 공정으로 추가</button>
+    </details>
+    <div class="tpl-preset-row">
+      <button type="button" class="btn-quiet" id="tplStoreBtn">내 템플릿으로 저장</button>
+      <button type="button" class="btn-quiet" id="tplLoadBtn">내 템플릿 불러오기</button>
+    </div>
+    <div class="tpl-note" id="tplNote" aria-live="polite"></div>
     <div class="admin-err" id="tplErr" role="alert"></div>
-    <button type="button" class="btn-primary" id="tplSaveBtn">16단계 일정 만들기</button>
+    <button type="button" class="btn-primary" id="tplSaveBtn">제작일정 만들기</button>
     <button type="button" class="btn-quiet hidden" id="tplForceBtn" style="margin-top:8px;">같은 이름으로 그래도 추가</button>
+  </div>
+</div>
+
+<!-- Holiday Modal (v15: 공휴일 · 임시공휴일) -->
+<div class="sheet-backdrop" id="holidaySheet" role="dialog" aria-modal="true" aria-labelledby="holidaySheetTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="holidaySheetTitle">공휴일 · 임시공휴일</h2>
+      <button type="button" class="icon-btn" data-close="holidaySheet" aria-label="닫기">
+        <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+      </button>
+    </div>
+    <p class="tpl-hint">일요일과 공휴일은 <strong class="hol-red">빨간색</strong>, 토요일은 <strong class="hol-blue">파란색</strong>으로 달력에 표시돼요. 정부가 임시공휴일을 새로 정하면 아래에 날짜와 이름을 넣어 추가해 주세요.</p>
+    <div class="hol-add-row">
+      <div class="field">
+        <label for="holDate">임시공휴일 날짜</label>
+        <input id="holDate" class="input" type="date">
+      </div>
+      <div class="field">
+        <label for="holName">이름</label>
+        <input id="holName" class="input" type="text" maxlength="20" placeholder="예: 임시공휴일" autocomplete="off">
+      </div>
+    </div>
+    <div class="admin-err" id="holErr" role="alert"></div>
+    <button type="button" class="btn-primary" id="holAddBtn">임시공휴일 추가</button>
+    <div class="hol-sec-head">
+      <span class="hol-sec-title">추가한 임시공휴일</span>
+      <span class="hol-sec-count" id="holCustomCount">0개</span>
+    </div>
+    <div class="hol-list" id="holCustomList"></div>
+    <div class="hol-sec-head">
+      <span class="hol-sec-title" id="holBuiltinTitle">기본 공휴일</span>
+    </div>
+    <div class="hol-list" id="holBuiltinList"></div>
   </div>
 </div>
 
@@ -1966,26 +2074,60 @@ button, input, select, textarea {
   const PRIO_LABEL = { high: '높음', mid: '보통', low: '낮음' };
   const ISSUE_STATUS_LABEL = { open: '미조치', working: '조치중', done: '조치 완료' };
 
-  // v14: 표준 제작일정 템플릿 (16단계 · 시작일 기준 D+N)
-  const MFG_TEMPLATE = [
-    { name: '정반 Align', d: 0 },
-    { name: 'GX-Axis 조립', d: 5 },
-    { name: 'GY-Axis 조립', d: 9 },
-    { name: 'WX-Axis 조립', d: 11 },
-    { name: 'WY-Axis 조립', d: 17 },
-    { name: '직각도 측정 (GX/GY · WX/WY)', d: 25 },
-    { name: 'G3RPS-Axis 조립', d: 12 },
-    { name: 'W3RPS-Axis 조립', d: 19 },
-    { name: '케이블 & 공압 배선', d: 19 },
-    { name: 'Utility Box (공압/전장)', d: 5 },
-    { name: 'Chuck 조립', d: 22 },
-    { name: '구동테스트', d: 23 },
-    { name: '디버깅', d: 25 },
-    { name: '측정', d: 31 },
-    { name: '고객사 검수', d: 35 },
-    { name: '납품', d: 36 }
-  ];
+  // v15: 제작일정은 고정 목록 없이 직접 입력 — 프로젝트 연결 태그만 유지
   const MFG_TPL_TAG = 'manufacture';
+
+  // v15: 대한민국 공휴일 — 2027년 우주항공청 「2027년 월력요항」(공고 제2026-0078호, 2026-06-29) ·
+  //      관공서의 공휴일에 관한 규정(대통령령 제36290호) / 2026년은 주요 공휴일만 수록.
+  //      short: 달력 칸 안 짧은 이름, full: 날짜 상세 패널 정식 명칭
+  const KR_HOLIDAYS = {
+    '2026-01-01': { short: '신정', full: '신정 (1월 1일)' },
+    '2026-02-16': { short: '설날연휴', full: '설날 연휴' },
+    '2026-02-17': { short: '설날', full: '설날' },
+    '2026-02-18': { short: '설날연휴', full: '설날 연휴' },
+    '2026-03-01': { short: '3·1절', full: '3·1절' },
+    '2026-03-02': { short: '대체공휴일', full: '대체공휴일(3·1절)' },
+    '2026-05-01': { short: '노동절', full: '노동절' },
+    '2026-05-05': { short: '어린이날', full: '어린이날' },
+    '2026-05-24': { short: '석가탄신', full: '부처님 오신 날' },
+    '2026-05-25': { short: '대체공휴일', full: '대체공휴일(부처님 오신 날)' },
+    '2026-06-03': { short: '지방선거', full: '제9회 전국동시지방선거일' },
+    '2026-06-06': { short: '현충일', full: '현충일' },
+    '2026-07-17': { short: '제헌절', full: '제헌절' },
+    '2026-08-15': { short: '광복절', full: '광복절' },
+    '2026-08-17': { short: '대체공휴일', full: '대체공휴일(광복절)' },
+    '2026-09-24': { short: '추석연휴', full: '추석 연휴' },
+    '2026-09-25': { short: '추석', full: '추석' },
+    '2026-09-26': { short: '추석연휴', full: '추석 연휴' },
+    '2026-10-03': { short: '개천절', full: '개천절' },
+    '2026-10-05': { short: '대체공휴일', full: '대체공휴일(개천절)' },
+    '2026-10-09': { short: '한글날', full: '한글날' },
+    '2026-12-25': { short: '성탄절', full: '성탄절(기독탄신일)' },
+    '2027-01-01': { short: '신정', full: '신정 (1월 1일)' },
+    '2027-02-06': { short: '설날연휴', full: '설날 연휴' },
+    '2027-02-07': { short: '설날', full: '설날' },
+    '2027-02-08': { short: '설날연휴', full: '설날 연휴' },
+    '2027-02-09': { short: '대체공휴일', full: '대체공휴일(설날)' },
+    '2027-03-01': { short: '3·1절', full: '3·1절' },
+    '2027-05-01': { short: '노동절', full: '노동절' },
+    '2027-05-03': { short: '대체공휴일', full: '대체공휴일(노동절)' },
+    '2027-05-05': { short: '어린이날', full: '어린이날' },
+    '2027-05-13': { short: '석가탄신', full: '부처님 오신 날' },
+    '2027-06-06': { short: '현충일', full: '현충일' },
+    '2027-07-17': { short: '제헌절', full: '제헌절' },
+    '2027-07-19': { short: '대체공휴일', full: '대체공휴일(제헌절)' },
+    '2027-08-15': { short: '광복절', full: '광복절' },
+    '2027-08-16': { short: '대체공휴일', full: '대체공휴일(광복절)' },
+    '2027-09-14': { short: '추석연휴', full: '추석 연휴' },
+    '2027-09-15': { short: '추석', full: '추석' },
+    '2027-09-16': { short: '추석연휴', full: '추석 연휴' },
+    '2027-10-03': { short: '개천절', full: '개천절' },
+    '2027-10-04': { short: '대체공휴일', full: '대체공휴일(개천절)' },
+    '2027-10-09': { short: '한글날', full: '한글날' },
+    '2027-10-11': { short: '대체공휴일', full: '대체공휴일(한글날)' },
+    '2027-12-25': { short: '성탄절', full: '성탄절(기독탄신일)' },
+    '2027-12-27': { short: '대체공휴일', full: '대체공휴일(성탄절)' }
+  };
 
   const pad = n => String(n).padStart(2, '0');
   const toISO = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -2439,6 +2581,7 @@ button, input, select, textarea {
 
     // Day view
     document.getElementById('dayLabel').textContent = `${selD.getMonth() + 1}월 ${selD.getDate()}일 (${DAYS_KR[selD.getDay()]})`;
+    updateHolidayBanner('dayHoliday', selectedDate);
     const quickInput = document.getElementById('quickTitle');
     quickInput.placeholder = selectedDate === tISO ? '오늘 할 일 입력...' : `${selD.getMonth() + 1}월 ${selD.getDate()}일 할 일 입력...`;
     const quickProjEl = document.getElementById('quickProj');
@@ -2481,6 +2624,7 @@ button, input, select, textarea {
     const calDayTotal = calDayTasks.length;
     const calDayDone = calDayTasks.filter(t => t.done).length;
     document.getElementById('calDayLabel').textContent = `${selD.getMonth() + 1}월 ${selD.getDate()}일 (${DAYS_KR[selD.getDay()]})`;
+    updateHolidayBanner('calDayHoliday', selectedDate);
     document.getElementById('calDayCount').textContent = calDayTotal ? `완료 ${calDayDone} / ${calDayTotal}건` : '할 일 없음';
     const calProgressEl = document.getElementById('calDayProgress');
     calProgressEl.classList.toggle('hidden', calDayTotal === 0);
@@ -2822,6 +2966,7 @@ button, input, select, textarea {
       if (!byDate[t.date]) byDate[t.date] = [];
       byDate[t.date].push(t);
     });
+    const holMap = getHolidayMap();
 
     for (let i = 0; i < firstDow; i++) {
       const e = document.createElement('div');
@@ -2833,12 +2978,14 @@ button, input, select, textarea {
       const prevISO = day > 1 ? isoOf(day - 1) : '';
       const nextISO = day < lastDate ? isoOf(day + 1) : '';
       const dow = new Date(y, m, day).getDay();
+      const hol = holMap[iso] || null;
       const dayList = byDate[iso] || [];
       const doneCount = dayList.filter(t => t.done).length;
       const allDone = dayList.length > 0 && doneCount === dayList.length;
       const cell = document.createElement('button');
       cell.type = 'button';
-      cell.className = 'cal-cell' + (iso === tISO ? ' today' : '') + (iso === selectedDate ? ' selected' : '') + (allDone ? ' all-done' : '');
+      cell.className = 'cal-cell' + (iso === tISO ? ' today' : '') + (iso === selectedDate ? ' selected' : '') + (allDone ? ' all-done' : '')
+        + (hol ? ' holiday' : '') + (dow === 0 ? ' sun' : '') + (dow === 6 && !hol ? ' sat' : '');
       const covers = active.filter(a => a.s <= iso && a.e >= iso);
       let barsHtml = '';
       let extraCount = 0;
@@ -2875,7 +3022,7 @@ button, input, select, textarea {
         cell.style.background = hexRgba(covers[0].color, 0.14);
       }
       const projLabel = covers.length ? `, 프로젝트 ${covers.map(c => c.p.name).join(', ')}` : '';
-      cell.setAttribute('aria-label', `${m + 1}월 ${day}일, 할 일 ${dayList.length}건 중 ${doneCount}건 완료${projLabel}`);
+      cell.setAttribute('aria-label', `${m + 1}월 ${day}일${hol ? ', ' + hol.full : ''}, 할 일 ${dayList.length}건 중 ${doneCount}건 완료${projLabel}`);
       const dots = dayList.slice(0, 3).map(t => {
         const p = t.projId && projMap ? projMap[t.projId] : null;
         const color = safeHex((p && p.color) || '#2563EB');
@@ -2885,7 +3032,8 @@ button, input, select, textarea {
       }).join('');
       const more = dayList.length > 3 ? `<span class="cal-more">+${dayList.length - 3}</span>` : '';
       const mark = allDone ? '<span class="cal-done-mark" aria-hidden="true">✓</span>' : '';
-      cell.innerHTML = `<span class="cal-day-num">${day}${mark}</span>${barsHtml}<div class="cal-dots">${dots}${more}</div>${extraBadge}`;
+      const holName = hol ? `<span class="cal-hol-name">${escapeHtml(hol.short)}</span>` : '';
+      cell.innerHTML = `<span class="cal-day-num">${day}${mark}</span>${holName}${barsHtml}<div class="cal-dots">${dots}${more}</div>${extraBadge}`;
       cell.addEventListener('click', () => {
         selectedDate = iso;
         sessionStorage.setItem('vp:date', iso);
@@ -3296,7 +3444,7 @@ button, input, select, textarea {
   const BACKUP_BUCKET = { proj: 'projects', task: 'tasks', goal: 'goals', issue: 'issues' };
 
   function collectBackupData() {
-    const out = { projects: [], tasks: [], goals: [], issues: [] };
+    const out = { projects: [], tasks: [], goals: [], issues: [], customHolidays: {} };
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
       const m = k && k.match(/^(proj|task|goal|issue):/);
@@ -3310,6 +3458,7 @@ button, input, select, textarea {
     out.tasks.sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
     out.goals.sort((a, b) => String(a.key || '').localeCompare(String(b.key || '')));
     out.issues.sort((a, b) => String(b.occurredAt || '').localeCompare(String(a.occurredAt || '')));
+    out.customHolidays = readCustomHolidays();
     return out;
   }
 
@@ -3336,7 +3485,8 @@ button, input, select, textarea {
     a.click();
     document.body.removeChild(a);
     setTimeout(() => URL.revokeObjectURL(a.href), 1500);
-    showToast(`백업을 저장했어요 (프로젝트 ${data.projects.length} · 할 일 ${data.tasks.length} · 목표 ${data.goals.length} · 문제 ${data.issues.length})`);
+    const holN = Object.keys(data.customHolidays || {}).length;
+    showToast(`백업을 저장했어요 (프로젝트 ${data.projects.length} · 할 일 ${data.tasks.length} · 목표 ${data.goals.length} · 문제 ${data.issues.length}${holN ? ` · 임시공휴일 ${holN}` : ''})`);
   }
 
   function normalizeBackup(raw) {
@@ -3396,7 +3546,17 @@ button, input, select, textarea {
         return;
       }
       const clean = normalizeBackup(raw);
-      if (!clean.length) { showToast('백업 파일에 불러올 데이터가 없어요'); return; }
+      const holRaw = (raw && raw.customHolidays && typeof raw.customHolidays === 'object') ? raw.customHolidays : null;
+      const holMap = {};
+      if (holRaw) {
+        if (Array.isArray(holRaw)) {
+          holRaw.forEach(x => { if (x && /^\d{4}-\d{2}-\d{2}$/.test(String(x.date || ''))) holMap[x.date] = String(x.name || '임시공휴일').slice(0, 20); });
+        } else {
+          Object.keys(holRaw).forEach(k => { if (/^\d{4}-\d{2}-\d{2}$/.test(k)) holMap[k] = String(holRaw[k] || '임시공휴일').slice(0, 20); });
+        }
+      }
+      const holCount = Object.keys(holMap).length;
+      if (!clean.length && !holCount) { showToast('백업 파일에 불러올 데이터가 없어요'); return; }
       const p = clean.filter(x => x[0].indexOf('proj:') === 0).length;
       const t = clean.filter(x => x[0].indexOf('task:') === 0).length;
       const g = clean.filter(x => x[0].indexOf('goal:') === 0).length;
@@ -3413,10 +3573,11 @@ button, input, select, textarea {
         clean.forEach(pair => {
           try { localStorage.setItem(pair[0], JSON.stringify(pair[1])); } catch (_) {}
         });
+        if (holRaw) writeCustomHolidays(holMap);
         pendingDel = null;
         editIssueId = null;
         render();
-        showToast(`백업을 불러왔어요 (프로젝트 ${p} · 할 일 ${t} · 목표 ${g} · 문제 ${ic})`);
+        showToast(`백업을 불러왔어요 (프로젝트 ${p} · 할 일 ${t} · 목표 ${g} · 문제 ${ic}${holRaw ? ` · 임시공휴일 ${holCount}` : ''})`);
       };
       if (isAdminLocked()) {
         askAdminPassword('백업 불러오기', `백업 내용으로 현재 데이터를 덮어씁니다 (프로젝트 ${p} · 할 일 ${t} · 목표 ${g} · 문제 ${ic}). 계속하려면 관리자 암호를 입력해 주세요.`, applyNow);
@@ -4672,8 +4833,10 @@ button, input, select, textarea {
     });
   });
 
-  // ---------- 🏭 v14: 표준 제작일정 템플릿(16단계) ----------
+  // ---------- 🏭 v15: 제작일정 직접 입력형 ----------
+  const MFG_PRESET_KEY = 'cfg:mfgTpl';
   let tplUndo = null;
+  let tplRows = [];
 
   function suggestedTplName() {
     const names = readAll('proj:').map(p => String(p.name || ''));
@@ -4686,33 +4849,170 @@ button, input, select, textarea {
     if (!v) return '';
     return /^제작일정/.test(v) ? v : `제작일정 · ${v}`;
   }
-  function renderTplPreview() {
-    const box = document.getElementById('tplPreview');
+  function tplStartISO() {
+    const el = document.getElementById('tplStart');
+    const v = String((el && el.value) || '').trim();
+    return /^\d{4}-\d{2}-\d{2}$/.test(v) && !isNaN(parseISO(v).getTime()) ? v : '';
+  }
+  function tplDaysOf(raw) {
+    const t = String(raw == null ? '' : raw).trim();
+    if (t === '') return 0;
+    const n = Number(t);
+    return Number.isInteger(n) && n >= 0 ? n : NaN;
+  }
+  function tplSetNote(msg, tone) {
+    const el = document.getElementById('tplNote');
+    if (!el) return;
+    el.textContent = msg || '';
+    if (tone) el.setAttribute('data-tone', tone); else el.removeAttribute('data-tone');
+  }
+  function updateTplRowDates() {
+    const start = tplStartISO();
+    document.querySelectorAll('#tplRows .tpl-row-edit').forEach((rowEl, i) => {
+      const row = tplRows[Number(rowEl.dataset.idx)] || tplRows[i];
+      const cell = rowEl.querySelector('.tpl-calc-date');
+      if (!cell) return;
+      const dRaw = row ? row.d : '';
+      const n = tplDaysOf(dRaw);
+      if (!start) { cell.textContent = '-'; cell.setAttribute('data-tone', 'ok'); return; }
+      if (isNaN(n)) { cell.textContent = '확인 필요'; cell.setAttribute('data-tone', 'err'); return; }
+      cell.textContent = addDaysISO(start, n);
+      cell.setAttribute('data-tone', 'ok');
+    });
+  }
+  function renderTplRows() {
+    const box = document.getElementById('tplRows');
     if (!box) return;
-    const startEl = document.getElementById('tplStart');
-    const start = (startEl && startEl.value) || todayISO();
-    const okDate = /^\d{4}-\d{2}-\d{2}$/.test(start) && !isNaN(parseISO(start).getTime());
-    const rows = MFG_TEMPLATE.map((st, idx) => {
-      const dateTxt = okDate ? addDaysISO(start, st.d).replace(/-/g, '.') : '-';
-      return `<div class="tpl-row"><span class="tpl-row-name">${idx + 1}. ${escapeHtml(st.name)}</span><span class="tpl-row-date">${dateTxt}<span class="tpl-row-d">D+${st.d}</span></span></div>`;
-    }).join('');
-    box.innerHTML = `<div class="tpl-preview-head">표준 제작일정 16단계 미리보기</div>${rows}`;
+    if (!tplRows.length) {
+      box.innerHTML = '<p class="tpl-empty-note">아직 공정이 없어요. 「＋ 공정 추가」를 눌러 공정을 넣어 주세요.</p>';
+    } else {
+      box.innerHTML = tplRows.map((row, idx) => `<div class="tpl-row-edit" data-idx="${idx}">
+        <input class="input tpl-in-name" type="text" maxlength="60" placeholder="공정 이름" aria-label="공정 ${idx + 1} 이름" value="${escapeHtml(row.name)}" autocomplete="off">
+        <input class="input tpl-in-d" type="number" inputmode="numeric" min="0" step="1" placeholder="0" aria-label="공정 ${idx + 1} D+일수" value="${escapeHtml(row.d)}">
+        <span class="tpl-calc-date" aria-label="공정 ${idx + 1} 계산 날짜">-</span>
+        <button type="button" class="icon-btn tpl-row-del" aria-label="공정 ${idx + 1} 삭제"><svg class="glyph glyph-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
+      </div>`).join('');
+    }
+    const cnt = document.getElementById('tplRowCount');
+    if (cnt) cnt.textContent = `${tplRows.length}개`;
+    updateTplRowDates();
+  }
+  function addTplRow(row, focus) {
+    const r = row || {};
+    tplRows.push({ name: String(r.name || ''), d: (r.d === undefined || r.d === null || r.d === '') ? '0' : String(r.d) });
+    renderTplRows();
+    if (focus) {
+      const els = document.querySelectorAll('#tplRows .tpl-row-edit .tpl-in-name');
+      const last = els[els.length - 1];
+      if (last) { try { last.focus({ preventScroll: false }); } catch (_) { last.focus(); } }
+    }
+  }
+  function collectTplSteps() {
+    const steps = [];
+    for (let i = 0; i < tplRows.length; i++) {
+      const name = String(tplRows[i].name || '').trim();
+      if (!name) continue;
+      const rawD = String(tplRows[i].d == null ? '' : tplRows[i].d).trim();
+      const n = rawD === '' ? 0 : Number(rawD);
+      if (!Number.isInteger(n) || n < 0) {
+        return { error: `「${name}」의 D+일수를 0 이상의 숫자로 넣어 주세요.`, steps: [] };
+      }
+      steps.push({ name, d: n });
+    }
+    return { error: '', steps };
+  }
+  function readTplPreset() {
+    try {
+      const raw = localStorage.getItem(MFG_PRESET_KEY);
+      if (!raw) return null;
+      const obj = JSON.parse(raw);
+      const arr = Array.isArray(obj) ? obj : (obj && Array.isArray(obj.rows) ? obj.rows : []);
+      const rows = arr.map(r => ({ name: String((r && r.name) || '').trim(), d: Number(r && r.d) }))
+        .filter(r => r.name && Number.isInteger(r.d) && r.d >= 0);
+      return rows.length ? rows : null;
+    } catch (_) { return null; }
+  }
+  function storeTplPreset() {
+    const err = document.getElementById('tplErr');
+    err.textContent = '';
+    const res = collectTplSteps();
+    if (res.error) { err.textContent = res.error; return; }
+    if (!res.steps.length) { err.textContent = '저장할 공정을 1개 이상 입력해 주세요. 공정 이름을 먼저 넣어 주세요.'; return; }
+    try {
+      localStorage.setItem(MFG_PRESET_KEY, JSON.stringify({ version: 1, rows: res.steps }));
+    } catch (_) { err.textContent = '템플릿을 저장하지 못했어요.'; return; }
+    tplSetNote(`내 템플릿으로 저장했어요 (공정 ${res.steps.length}개)`);
+  }
+  function loadTplPreset() {
+    const err = document.getElementById('tplErr');
+    err.textContent = '';
+    const rows = readTplPreset();
+    if (!rows) { tplSetNote('저장된 내 템플릿이 없어요. 지금 입력한 공정을 「내 템플릿으로 저장」으로 보관해 보세요.', 'warn'); return; }
+    tplRows = rows.map(r => ({ name: r.name, d: String(r.d) }));
+    renderTplRows();
+    tplSetNote(`내 템플릿 ${rows.length}개 공정을 불러왔어요`);
+  }
+  function parseTplPasteText(text) {
+    const out = [];
+    String(text || '').split(/\r?\n/).forEach(line => {
+      const raw = line.replace(/\u00a0/g, ' ').trim();
+      if (!raw) return;
+      let name = raw;
+      let d = '';
+      const cols = raw.split(/[\t,;|]/).map(s => s.trim());
+      if (cols.length >= 2 && /^(?:d\s*\+\s*)?\d+$/.test(cols[cols.length - 1])) {
+        name = cols.slice(0, -1).join(' ').trim();
+        d = String(parseInt(cols[cols.length - 1].replace(/\D/g, ''), 10));
+      } else {
+        const m = raw.match(/^(.*\S)\s+d\s*\+\s*(\d+)$/i);
+        if (m) { name = m[1].trim(); d = String(parseInt(m[2], 10)); }
+      }
+      if (name) out.push({ name: name.trim(), d });
+    });
+    return out;
+  }
+  function addPastedTplRows() {
+    const box = document.getElementById('tplPasteBox');
+    const err = document.getElementById('tplErr');
+    err.textContent = '';
+    const parsed = parseTplPasteText(box.value);
+    if (!parsed.length) {
+      err.textContent = '붙여넣은 내용에서 공정 이름을 찾지 못했어요. 한 줄에 공정 하나씩 넣어 주세요.';
+      box.focus();
+      return;
+    }
+    if (tplRows.every(r => !String(r.name || '').trim())) tplRows = [];
+    parsed.forEach(p => tplRows.push({ name: p.name, d: p.d }));
+    renderTplRows();
+    box.value = '';
+    tplSetNote(`붙여넣은 ${parsed.length}개 공정을 추가했어요`);
   }
   function openTplModal() {
     document.getElementById('tplName').value = suggestedTplName();
     document.getElementById('tplStart').value = todayISO();
     document.getElementById('tplErr').textContent = '';
+    tplSetNote('');
     document.getElementById('tplForceBtn').classList.add('hidden');
-    renderTplPreview();
+    const pasteBox = document.getElementById('tplPasteBox');
+    if (pasteBox) pasteBox.value = '';
+    const pw = document.getElementById('tplPasteWrap');
+    if (pw) pw.open = false;
+    tplRows = [{ name: '', d: '0' }];
+    renderTplRows();
     openSheet('tplSheet');
     setTimeout(() => { try { document.getElementById('tplName').select(); } catch (_) {} }, 80);
   }
   function createTplSchedule(force) {
     const err = document.getElementById('tplErr');
+    err.textContent = '';
     const nameRaw = document.getElementById('tplName').value.trim();
     const start = document.getElementById('tplStart').value || '';
     if (!nameRaw) { err.textContent = '호기 이름을 입력해 주세요. 예: 장비 #1'; document.getElementById('tplName').focus(); return; }
     if (!/^\d{4}-\d{2}-\d{2}$/.test(start) || isNaN(parseISO(start).getTime())) { err.textContent = '시작일을 선택해 주세요.'; document.getElementById('tplStart').focus(); return; }
+    const res = collectTplSteps();
+    if (res.error) { err.textContent = res.error; return; }
+    const steps = res.steps;
+    if (!steps.length) { err.textContent = '공정 이름을 1개 이상 입력해 주세요. 「＋ 공정 추가」나 「한 줄씩 붙여넣기」로 넣을 수 있어요.'; document.getElementById('tplAddRowBtn').focus(); return; }
     const projName = tplProjectNameOf(nameRaw);
     const dup = readAll('proj:').some(p => p.name === projName);
     if (dup && !force) {
@@ -4721,14 +5021,15 @@ button, input, select, textarea {
       return;
     }
     const projId = uid('proj');
-    const endISO = addDaysISO(start, 36);
+    const maxD = steps.reduce((m, s) => Math.max(m, s.d), 0);
+    const endISO = addDaysISO(start, maxD);
     localStorage.setItem(projId, JSON.stringify({
       id: projId, scope: 'work', name: projName, start, end: endISO, status: 'active',
-      color: '#0D9488', memo: '표준 제작일정 템플릿 (16단계)', template: MFG_TPL_TAG, templateVersion: 1
+      color: '#0D9488', memo: `제작일정 직접 입력 (${steps.length}단계)`, template: MFG_TPL_TAG, templateVersion: 2
     }));
     const createdTaskIds = [];
     const idBase = projId.slice('proj:'.length);
-    MFG_TEMPLATE.forEach((st, idx) => {
+    steps.forEach((st, idx) => {
       const tid = `task:${idBase}-s${pad(idx + 1)}`;
       localStorage.setItem(tid, JSON.stringify({
         id: tid, scope: 'work', title: st.name, date: addDaysISO(start, st.d), prio: 'mid',
@@ -4741,7 +5042,7 @@ button, input, select, textarea {
     sessionStorage.setItem('vp:date', selectedDate);
     closeSheet('tplSheet');
     render();
-    showToastAction('제작일정 16단계를 만들었어요', '되돌리기', () => {
+    showToastAction(`제작일정 ${steps.length}단계를 만들었어요`, '되돌리기', () => {
       if (!tplUndo) return;
       const undo = tplUndo;
       tplUndo = null;
@@ -4754,6 +5055,42 @@ button, input, select, textarea {
   (function bindTplUi() {
     const openBtn = document.getElementById('openTplModal');
     if (openBtn) openBtn.addEventListener('click', openTplModal);
+
+    const rowsBox = document.getElementById('tplRows');
+    if (rowsBox) {
+      rowsBox.addEventListener('input', e => {
+        const rowEl = e.target.closest('.tpl-row-edit');
+        if (!rowEl) return;
+        const idx = Number(rowEl.dataset.idx);
+        const row = tplRows[idx];
+        if (!row) return;
+        if (e.target.classList.contains('tpl-in-name')) row.name = e.target.value;
+        else if (e.target.classList.contains('tpl-in-d')) row.d = e.target.value;
+        updateTplRowDates();
+        document.getElementById('tplErr').textContent = '';
+        document.getElementById('tplForceBtn').classList.add('hidden');
+      });
+      rowsBox.addEventListener('click', e => {
+        const del = e.target.closest('.tpl-row-del');
+        if (!del) return;
+        const rowEl = del.closest('.tpl-row-edit');
+        if (!rowEl) return;
+        const idx = Number(rowEl.dataset.idx);
+        if (idx >= 0 && idx < tplRows.length) tplRows.splice(idx, 1);
+        renderTplRows();
+        document.getElementById('tplErr').textContent = '';
+        document.getElementById('tplForceBtn').classList.add('hidden');
+      });
+    }
+    const addBtn = document.getElementById('tplAddRowBtn');
+    if (addBtn) addBtn.addEventListener('click', () => { tplSetNote(''); addTplRow(null, true); });
+    const pasteBtn = document.getElementById('tplPasteBtn');
+    if (pasteBtn) pasteBtn.addEventListener('click', addPastedTplRows);
+    const storeBtn = document.getElementById('tplStoreBtn');
+    if (storeBtn) storeBtn.addEventListener('click', storeTplPreset);
+    const loadBtn = document.getElementById('tplLoadBtn');
+    if (loadBtn) loadBtn.addEventListener('click', loadTplPreset);
+
     const nameEl = document.getElementById('tplName');
     if (nameEl) nameEl.addEventListener('input', () => {
       document.getElementById('tplErr').textContent = '';
@@ -4762,7 +5099,7 @@ button, input, select, textarea {
     const startEl = document.getElementById('tplStart');
     if (startEl) {
       const onStart = () => {
-        renderTplPreview();
+        updateTplRowDates();
         document.getElementById('tplErr').textContent = '';
         document.getElementById('tplForceBtn').classList.add('hidden');
       };
@@ -4773,6 +5110,143 @@ button, input, select, textarea {
     if (saveEl) saveEl.addEventListener('click', () => createTplSchedule(false));
     const forceEl = document.getElementById('tplForceBtn');
     if (forceEl) forceEl.addEventListener('click', () => createTplSchedule(true));
+  })();
+
+  // ---------- 📅 v15: 대한민국 공휴일 · 임시공휴일 ----------
+  const CUSTOM_HOLIDAY_KEY = 'cfg:customHolidays';
+
+  function readCustomHolidays() {
+    const out = {};
+    try {
+      const raw = localStorage.getItem(CUSTOM_HOLIDAY_KEY);
+      if (!raw) return out;
+      const obj = JSON.parse(raw);
+      if (Array.isArray(obj)) {
+        obj.forEach(x => {
+          if (x && /^\d{4}-\d{2}-\d{2}$/.test(String(x.date || ''))) out[x.date] = String(x.name || '임시공휴일').slice(0, 20);
+        });
+      } else if (obj && typeof obj === 'object') {
+        Object.keys(obj).forEach(k => {
+          if (/^\d{4}-\d{2}-\d{2}$/.test(k)) out[k] = String(obj[k] || '임시공휴일').slice(0, 20);
+        });
+      }
+    } catch (_) {}
+    return out;
+  }
+  function writeCustomHolidays(map) {
+    const keys = Object.keys(map).sort();
+    if (!keys.length) {
+      try { localStorage.removeItem(CUSTOM_HOLIDAY_KEY); } catch (_) {}
+      return;
+    }
+    const out = {};
+    keys.forEach(k => { out[k] = String(map[k] || '임시공휴일').slice(0, 20); });
+    try { localStorage.setItem(CUSTOM_HOLIDAY_KEY, JSON.stringify(out)); } catch (_) {}
+  }
+  function getHolidayMap() {
+    const out = {};
+    Object.keys(KR_HOLIDAYS).forEach(k => { out[k] = { short: KR_HOLIDAYS[k].short, full: KR_HOLIDAYS[k].full, custom: false }; });
+    const custom = readCustomHolidays();
+    Object.keys(custom).forEach(k => {
+      const nm = custom[k];
+      out[k] = { short: nm, full: /^임시\s*공휴일$/.test(nm) ? '임시공휴일' : `임시공휴일 · ${nm}`, custom: true };
+    });
+    return out;
+  }
+  function updateHolidayBanner(elId, iso) {
+    const el = document.getElementById(elId);
+    if (!el) return;
+    const hol = getHolidayMap()[iso];
+    if (!hol) { el.textContent = ''; el.classList.add('hidden'); return; }
+    el.textContent = hol.custom ? hol.full : `공휴일 · ${hol.full}`;
+    el.classList.remove('hidden');
+  }
+  function holDowLabel(iso) {
+    const d = parseISO(iso);
+    return (d && !isNaN(d.getTime())) ? `(${DAYS_KR[d.getDay()]})` : '';
+  }
+  function renderHolidayModal() {
+    const custom = readCustomHolidays();
+    const keys = Object.keys(custom).sort();
+    const cCount = document.getElementById('holCustomCount');
+    if (cCount) cCount.textContent = `${keys.length}개`;
+    const cList = document.getElementById('holCustomList');
+    if (cList) {
+      if (!keys.length) {
+        cList.innerHTML = '<p class="hol-empty">추가한 임시공휴일이 없어요. 정부가 새로 정하면 위에서 날짜와 이름을 넣어 추가해 주세요.</p>';
+      } else {
+        cList.innerHTML = keys.map(k => `<div class="hol-item custom" data-date="${k}">
+        <span class="hol-item-date">${k.slice(5).replace('-', '.')} ${holDowLabel(k)}</span>
+        <span class="hol-item-name">${escapeHtml(custom[k])}</span>
+        <button type="button" class="hol-item-del" data-del-holiday="${k}" aria-label="${escapeHtml(k)} 임시공휴일 삭제"><svg class="glyph glyph-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
+      </div>`).join('');
+      }
+    }
+    const years = Array.from(new Set(Object.keys(KR_HOLIDAYS).map(k => k.slice(0, 4)))).sort();
+    const viewYear = String(parseISO(selectedDate).getFullYear());
+    const useYears = years.indexOf(viewYear) !== -1 ? [viewYear] : [years[years.length - 1]];
+    const keysB = useYears.reduce((arr, y) => arr.concat(Object.keys(KR_HOLIDAYS).filter(k => k.indexOf(y + '-') === 0 && !Object.prototype.hasOwnProperty.call(custom, k))), []).sort();
+    const bTitle = document.getElementById('holBuiltinTitle');
+    if (bTitle) bTitle.textContent = `기본 공휴일 · ${useYears.join(', ')}년 (${keysB.length}일)`;
+    const bList = document.getElementById('holBuiltinList');
+    if (bList) {
+      bList.innerHTML = keysB.length
+        ? keysB.map(k => `<div class="hol-item">
+        <span class="hol-item-date">${k.slice(5).replace('-', '.')} ${holDowLabel(k)}</span>
+        <span class="hol-item-name">${escapeHtml(KR_HOLIDAYS[k].full)}</span>
+      </div>`).join('')
+        : '<p class="hol-empty">이 해의 기본 공휴일 정보가 없어요.</p>';
+    }
+  }
+  function openHolidayModal() {
+    const dateEl = document.getElementById('holDate');
+    if (dateEl) dateEl.value = selectedDate;
+    const nameEl = document.getElementById('holName');
+    if (nameEl) nameEl.value = '';
+    const err = document.getElementById('holErr');
+    if (err) err.textContent = '';
+    renderHolidayModal();
+    openSheet('holidaySheet');
+  }
+  function addCustomHoliday() {
+    const err = document.getElementById('holErr');
+    err.textContent = '';
+    const dateEl = document.getElementById('holDate');
+    const nameEl = document.getElementById('holName');
+    const date = String(dateEl.value || '').trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || isNaN(parseISO(date).getTime())) { err.textContent = '임시공휴일 날짜를 선택해 주세요.'; dateEl.focus(); return; }
+    if (Object.prototype.hasOwnProperty.call(KR_HOLIDAYS, date)) { err.textContent = '그 날짜는 이미 기본 공휴일이에요.'; return; }
+    const name = String(nameEl.value || '').trim().slice(0, 20) || '임시공휴일';
+    const custom = readCustomHolidays();
+    custom[date] = name;
+    writeCustomHolidays(custom);
+    nameEl.value = '';
+    renderHolidayModal();
+    render();
+    showToast(`임시공휴일로 추가했어요 · ${date.slice(5).replace('-', '.')} ${name}`);
+  }
+  function removeCustomHoliday(iso) {
+    const custom = readCustomHolidays();
+    if (!Object.prototype.hasOwnProperty.call(custom, iso)) return;
+    delete custom[iso];
+    writeCustomHolidays(custom);
+    renderHolidayModal();
+    render();
+    showToast('임시공휴일을 삭제했어요');
+  }
+  (function bindHolidayUi() {
+    const openBtn = document.getElementById('openHolidayModal');
+    if (openBtn) openBtn.addEventListener('click', openHolidayModal);
+    const addBtn = document.getElementById('holAddBtn');
+    if (addBtn) addBtn.addEventListener('click', addCustomHoliday);
+    const nameEl = document.getElementById('holName');
+    if (nameEl) nameEl.addEventListener('input', () => { document.getElementById('holErr').textContent = ''; });
+    const list = document.getElementById('holCustomList');
+    if (list) list.addEventListener('click', e => {
+      const btn = e.target.closest('[data-del-holiday]');
+      if (!btn) return;
+      removeCustomHoliday(btn.getAttribute('data-del-holiday'));
+    });
   })();
 
   // 관리자 암호 확인 모달 · 보안 설정
