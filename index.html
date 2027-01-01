@@ -3477,6 +3477,8 @@ button, input, select, textarea {
       issues: data.issues
     };
     if (holCount) payload.customHolidays = data.customHolidays;
+    const presetRows = readTplPreset();
+    if (presetRows && presetRows.length) payload.mfgTpl = presetRows;
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const d = new Date();
     const stamp = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}`;
@@ -3558,7 +3560,10 @@ button, input, select, textarea {
         }
       }
       const holCount = Object.keys(holMap).length;
-      if (!clean.length && !holCount) { showToast('백업 파일에 불러올 데이터가 없어요'); return; }
+      const presetRaw = (raw && Array.isArray(raw.mfgTpl)) ? raw.mfgTpl : null;
+      const presetRows = presetRaw ? presetRaw.map(r => ({ name: String((r && r.name) || '').trim(), d: Number(r && r.d) }))
+        .filter(r => r.name && Number.isInteger(r.d) && r.d >= 0) : [];
+      if (!clean.length && !holCount && !presetRows.length) { showToast('백업 파일에 불러올 데이터가 없어요'); return; }
       const p = clean.filter(x => x[0].indexOf('proj:') === 0).length;
       const t = clean.filter(x => x[0].indexOf('task:') === 0).length;
       const g = clean.filter(x => x[0].indexOf('goal:') === 0).length;
@@ -3576,6 +3581,9 @@ button, input, select, textarea {
           try { localStorage.setItem(pair[0], JSON.stringify(pair[1])); } catch (_) {}
         });
         if (holRaw) writeCustomHolidays(holMap);
+        if (presetRows.length) {
+          try { localStorage.setItem(MFG_PRESET_KEY, JSON.stringify({ version: 1, rows: presetRows })); } catch (_) {}
+        }
         pendingDel = null;
         editIssueId = null;
         render();
